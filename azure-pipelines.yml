@@ -1,0 +1,46 @@
+trigger:
+  - master
+
+pool:
+  name: 'my-agent'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+  # Restore .NET SDK (if needed)
+  - task: UseDotNet@2
+    displayName: 'Install .NET SDK'
+    inputs:
+      packageType: 'sdk'
+      version: '6.x'  # Adjust to your .NET version
+
+  # Restore NuGet packages
+  - task: DotNetCoreCLI@2
+    displayName: 'Restore NuGet Packages'
+    inputs:
+      command: 'restore'
+      projects: '**/*.csproj'
+
+  # Build the console application
+  - task: DotNetCoreCLI@2
+    displayName: 'Build Console App'
+    inputs:
+      command: 'build'
+      projects: '**/*.csproj'
+      arguments: '--configuration $(buildConfiguration)'
+
+  # Publish the build output (optional)
+  - task: DotNetCoreCLI@2
+    displayName: 'Publish Console App'
+    inputs:
+      command: 'publish'
+      projects: '**/*.csproj'
+      arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+
+  # Save build artifacts
+  - task: PublishBuildArtifacts@1
+    displayName: 'Publish Build Artifacts'
+    inputs:
+      pathToPublish: '$(Build.ArtifactStagingDirectory)'
+      artifactName: 'console-app-build'
