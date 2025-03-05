@@ -1,4 +1,4 @@
-trigger:
+﻿trigger:
   - master
 
 pool:
@@ -29,3 +29,15 @@ steps:
     - task: SonarQubePublish@7
       inputs:
         pollingTimeoutSec: '300'
+
+    # Fail pipeline if Quality Gate fails
+    - script: |
+          echo "Checking SonarQube Quality Gate result..."
+          if [ "$(SONARQUBE_QUALITYGATE_STATUS)" != "PASSED" ]; then
+            echo "❌ Quality Gate Failed. Stopping pipeline."
+            exit 1
+          else
+            echo "✅ Quality Gate Passed. Continuing pipeline."
+          fi
+      displayName: 'Verify SonarQube Quality Gate Status'
+      failOnStderr: true
