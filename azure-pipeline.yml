@@ -8,6 +8,13 @@ variables:
   buildConfiguration: 'Release'
 
 steps:
+    # Prepare SonarQube analysis
+  - task: SonarQubePrepare@5
+    inputs:
+      SonarQube: 'sonar'  # Use the exact name of your service connection
+      scannerMode: 'MSBuild'
+      projectKey: 'dotnet-console-app'
+      projectName: 'DotNetConsoleApp'
   # Restore .NET SDK (if needed)
   - task: UseDotNet@2
     displayName: 'Install .NET SDK'
