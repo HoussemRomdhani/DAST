@@ -13,7 +13,7 @@ steps:
     displayName: 'Install .NET SDK'
     inputs:
       packageType: 'sdk'
-      version: '6.x'  # Adjust to your .NET version
+      version: '9.x'  # Adjust to your .NET version
 
   # Restore NuGet packages
   - task: DotNetCoreCLI@2
