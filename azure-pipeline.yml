@@ -14,6 +14,9 @@ steps:
         SonarQube: 'sonar'
         scannerMode: 'dotnet'
         projectKey: 'dotnet-console-app'
+        extraProperties: |
+            sonar.qualitygate.wait=true  # Wait for Quality Gate Result
+            sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
 
     # Dotnet build task
     - task: DotNetCoreCLI@2
