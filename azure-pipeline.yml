@@ -24,9 +24,6 @@ stages:
         packageType: "sdk"
         version: "9.x"
 
-    - script: |
-         dotnet build --configuration $(buildConfiguration)
-
     # Prepare Analysis Configuration task
     - task: SonarQubePrepare@7
       inputs:
@@ -60,8 +57,16 @@ stages:
           Write-Host "✅ Quality Gate passed."
         }
     
+    - script: |
+        dotnet build --configuration $(buildConfiguration)
+      displayName: "Build Solution"
+
+    - script: |
+        dotnet publish -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)
+      displayName: "Publish Web App"
+
     - task: PublishBuildArtifacts@1
       displayName: "Publish Build Artifacts"
       inputs:
         pathToPublish: "$(Build.ArtifactStagingDirectory)"
-        artifactName: "drop"
+        artifactName: "$(artifactName)"
