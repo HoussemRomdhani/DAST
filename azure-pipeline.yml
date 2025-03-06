@@ -11,43 +11,58 @@ variables:
   SONAR_HOST_URL: 'http://localhost:9000'
   SONAR_TOKEN: 'sqa_c58e8d3b46e573be1597678db3970b1976a4efe1'
 
-steps:
+stages:
+- stage: Build
+  displayName: "Build & Static Analysis"
+  jobs:
+  - job: Build
+    displayName: "Build ASP.NET Core Web App"
+    steps:
+    - task: UseDotNet@2
+      displayName: "Install .NET SDK"
+      inputs:
+        packageType: "sdk"
+        version: "9.x"
+
+    - script: |
+       dotnet build --configuration $(buildConfiguration)
+       displayName: "Build Solution"
+
     # Prepare Analysis Configuration task
     - task: SonarQubePrepare@7
       inputs:
-        SonarQube: 'sonar'
-        scannerMode: 'dotnet'
-        projectKey: '$(SONAR_PROJECT_KEY)'
-        extraProperties: |
-            sonar.qualitygate.wait=true  # Wait for Quality Gate Result
-            sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
+       SonarQube: 'sonar'
+       scannerMode: 'dotnet'
+       projectKey: '$(SONAR_PROJECT_KEY)'
+       extraProperties: |
+                sonar.qualitygate.wait=true  # Wait for Quality Gate Result
+                sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
 
-    # Dotnet build task
-    - task: DotNetCoreCLI@2
-      displayName: 'dotnet build'
-
-    # Run Code Analysis task
-    - task: SonarQubeAnalyze@7
-
-    # Publish Quality Gate Result task
+        # Publish Quality Gate Result task
     - task: SonarQubePublish@7
       inputs:
-        pollingTimeoutSec: '300'
+      pollingTimeoutSec: '300'
 
-    # Step to enforce Quality Gate check
+        # Step to enforce Quality Gate check
     - task: PowerShell@2
       displayName: "Check SonarQube Quality Gate Status"
       inputs:
-        targetType: "inline"
-        script: |
-          $sonarUrl = "$(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)"
-          $status = Invoke-RestMethod -Uri $sonarUrl -Headers @{Authorization=("Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$(SONAR_TOKEN):")))} | Select-Object -ExpandProperty projectStatus | Select-Object -ExpandProperty status
+       targetType: "inline"
+       script: |
+        $sonarUrl = "$(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)"
+        $status = Invoke-RestMethod -Uri $sonarUrl -Headers @{Authorization=("Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$(SONAR_TOKEN):")))} | Select-Object -ExpandProperty projectStatus | Select-Object -ExpandProperty status
+
+        Write-Host "SonarQube Quality Gate Status: $status"
       
-          Write-Host "SonarQube Quality Gate Status: $status"
-      
-          if ($status -eq "ERROR") {
-              Write-Host "❌ Quality Gate failed! Stopping pipeline."
-              exit 1
-          } else {
-              Write-Host "✅ Quality Gate passed."
-          }
+        if ($status -eq "ERROR") {
+          Write-Host "❌ Quality Gate failed! Stopping pipeline."
+          exit 1
+        } else {
+          Write-Host "✅ Quality Gate passed."
+        }
+    
+    - task: PublishBuildArtifacts@1
+      displayName: "Publish Build Artifacts"
+      inputs:
+        pathToPublish: "$(Build.ArtifactStagingDirectory)"
+        artifactName: "drop"
