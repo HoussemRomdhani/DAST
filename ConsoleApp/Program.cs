@@ -1,19 +1,26 @@
-﻿namespace ConsoleApp
+﻿using Microsoft.Data.SqlClient;
+
+namespace ConsoleApp
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            var c = 1;
-            Console.WriteLine("Hello, World!");
-        }
+            Console.WriteLine("Enter username:");
+            string username = Console.ReadLine();
 
-        public void DoSomething(string[] strings)
-        {
-            for (int i = 0; i < strings.Length; i--)  // Noncompliant
+            string connectionString = "Server=myServer;Database=myDB;User Id=myUser;Password=myPass;";
+            string query = "SELECT * FROM Users WHERE Username = '" + username + "'"; 
+
+            using (SqlConnection conn = new(connectionString))
+            using (SqlCommand cmd = new(query, conn))
             {
-                string s = strings[i];  // IndexOutOfRangeException  when i reaches -1
-                                        // do stuff
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    Console.WriteLine(reader["Username"]);
+                }
             }
         }
     }
