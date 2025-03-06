@@ -35,13 +35,13 @@ stages:
        scannerMode: 'dotnet'
        projectKey: '$(SONAR_PROJECT_KEY)'
        extraProperties: |
-                sonar.qualitygate.wait=true  # Wait for Quality Gate Result
-                sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
+        sonar.qualitygate.wait=true  # Wait for Quality Gate Result
+        sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
 
         # Publish Quality Gate Result task
     - task: SonarQubePublish@7
       inputs:
-      pollingTimeoutSec: '300'
+       pollingTimeoutSec: '300'
 
         # Step to enforce Quality Gate check
     - task: PowerShell@2
