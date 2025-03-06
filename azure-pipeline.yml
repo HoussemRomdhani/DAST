@@ -6,8 +6,8 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  SONAR_PROJECT_KEY: 'dotnet-console-app'
-  SONAR_PROJECT_NAME: 'DotNetConsoleApp'
+  SONAR_PROJECT_KEY: 'web-app'
+  SONAR_PROJECT_NAME: 'WebApp'
   SONAR_HOST_URL: 'http://localhost:9000'
   SONAR_TOKEN: 'squ_d71f1e8af849ff90574c4ac158edebbff8cc6eb9'
 
