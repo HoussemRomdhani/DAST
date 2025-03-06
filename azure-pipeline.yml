@@ -9,7 +9,7 @@ variables:
   SONAR_PROJECT_KEY: 'web-app'
   SONAR_PROJECT_NAME: 'WebApp'
   SONAR_HOST_URL: 'http://localhost:9000'
-  SONAR_TOKEN: 'squ_d71f1e8af849ff90574c4ac158edebbff8cc6eb9'
+  SONAR_TOKEN: 'sqa_d3bfd6f186a8e9761feff5c4badced611b42a091'
 
 steps:
     # Prepare Analysis Configuration task
