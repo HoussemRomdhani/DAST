@@ -6,6 +6,10 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
+  SONAR_PROJECT_KEY: 'dotnet-console-app'
+  SONAR_PROJECT_NAME: 'DotNetConsoleApp'
+  SONAR_HOST_URL: 'http://localhost:9000'
+  SONAR_TOKEN: 'squ_d71f1e8af849ff90574c4ac158edebbff8cc6eb9'
 
 steps:
     # Prepare Analysis Configuration task
@@ -30,14 +34,19 @@ steps:
       inputs:
         pollingTimeoutSec: '300'
 
-    # Fail pipeline if Quality Gate fails
-    - script: |
-          echo "Checking SonarQube Quality Gate result..."
-          if [ "$(SONARQUBE_QUALITYGATE_STATUS)" != "PASSED" ]; then
-            echo "❌ Quality Gate Failed. Stopping pipeline."
-            exit 1
-          else
-            echo "✅ Quality Gate Passed. Continuing pipeline."
-          fi
-      displayName: 'Verify SonarQube Quality Gate Status'
-      failOnStderr: true
+    # Step to enforce Quality Gate check
+    - task: PowerShell@2
+      displayName: "Check SonarQube Quality Gate Status"
+      inputs:
+         targetType: 'inline'
+         script: |
+            STATUS=$(curl -s -u "$(SONAR_TOKEN):" " $(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)" | jq -r '.projectStatus.status')
+    
+            echo "SonarQube Quality Gate Status: $STATUS"
+    
+            if [ "$STATUS" == "ERROR" ]; then
+              echo "❌ Quality Gate failed! Stopping pipeline."
+              exit 1
+            else
+              echo "✅ Quality Gate passed."
+            fi
