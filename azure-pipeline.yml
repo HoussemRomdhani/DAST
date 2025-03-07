@@ -9,7 +9,7 @@ variables:
   SONAR_PROJECT_KEY: 'web-app'
   SONAR_PROJECT_NAME: 'WebApp'
   SONAR_HOST_URL: 'http://localhost:9000'
-  SONAR_TOKEN: 'squ_3c522424a700b988a47baa2d478fe60995e98c32'
+  SONAR_TOKEN: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
   artifactName: "drop"
 
 stages:
@@ -71,4 +71,6 @@ stages:
       inputs:
         pathToPublish: "$(Build.ArtifactStagingDirectory)"
         artifactName: "$(artifactName)"
+
+
 
