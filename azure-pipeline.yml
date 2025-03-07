@@ -26,7 +26,7 @@ stages:
         version: "9.x"
 
     # Step 1: Prepare SonarQube Analysis
-    - task: SonarQubePrepare@5
+    - task: SonarQubePrepare@7
       displayName: "Prepare SonarQube Analysis"
       inputs:
         SonarQube: "sonar"  # Name of the SonarQube service connection
@@ -48,12 +48,30 @@ stages:
         Write-Host "##vso[task.setvariable variable=SONARQUBE_SCANNER_PARAMS]$params"
 
     # Step 3: Run SonarQube Analysis
-    - task: SonarQubeAnalyze@5
+    - task: SonarQubeAnalyze@7
       displayName: "Run SonarQube Analysis"
 
-    # Step 4: Publish SonarQube Quality Gate Result (Optional)
-    - task: SonarQubePublish@5
-      displayName: "Publish SonarQube Quality Gate Result"
+    # Publish Quality Gate Result task
+    - task: SonarQubePublish@7
+      inputs:
+        pollingTimeoutSec: '300'
+
+    # Step to enforce Quality Gate check
+    - task: PowerShell@2
+      displayName: "Check SonarQube Quality Gate Status"
+      inputs:
+         targetType: 'inline'
+         script: |
+            STATUS=$(curl -s -u "$(sonarToken):" " $(sonarHostUrl)/api/qualitygates/project_status?projectKey=$(sonarProjectKey)" | jq -r '.projectStatus.status')
+    
+            echo "SonarQube Quality Gate Status: $STATUS"
+    
+            if [ "$STATUS" == "ERROR" ]; then
+              echo "❌ Quality Gate failed! Stopping pipeline."
+              exit 1
+            else
+              echo "✅ Quality Gate passed."
+            fi
 
 # trigger:
 #   - main
