@@ -36,6 +36,7 @@ stages:
         sonar.projectKey=$(SONAR_PROJECT_KEY)
         sonar.projectName=$(SONAR_PROJECT_NAME)
         sonar.host.url=$(SONAR_HOST_URL)
+        sonar.branch.name=$(Build.SourceBranchName)
         sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
         sonar.cs.vscoveragexml.reportsPaths=$(Build.SourcesDirectory)/**/coverage.xml
         sonar.exclusions=**/bin/**,**/obj/**,**/wwwroot/lib/**
