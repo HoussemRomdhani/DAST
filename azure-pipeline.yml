@@ -7,6 +7,7 @@ pool:
 variables:
   buildConfiguration: 'Release'
   sonarProjectKey: 'web-app'
+  sonarProjectName: 'web-app'
   sonarHostUrl: 'http://host.docker.internal:9000'  # SonarQube in Docker
   sonarToken: 'squ_7f846ed345d0670b244fa4a8bfd25caed4cf8d5f'
 
@@ -32,12 +33,12 @@ stages:
         SonarQube: "sonar"  # Name of the SonarQube service connection
         scannerMode: "dotnet"
         projectKey: "$(sonarProjectKey)"
-        projectName: "Console App"
+        projectName: "$(sonarProjectName)"
         extraProperties: |
           sonar.host.url=$(sonarHostUrl)
           sonar.exclusions=**/bin/**,**/obj/**
 
-    # Step 2: Restore and Build Console App
+    # Step 2: Restore and Build
     - script: |
         dotnet restore
         dotnet build --configuration $(buildConfiguration)
