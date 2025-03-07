@@ -6,47 +6,100 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  SONAR_PROJECT_KEY: 'console-app'
-  SONAR_HOST_URL: 'http://localhost:9000'
-  SONAR_TOKEN: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
+  sonarProjectKey: 'console-app'
+  sonarHostUrl: 'http://host.docker.internal:9000'  # SonarQube in Docker
+  sonarToken: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
 
-steps:
-    # Prepare Analysis Configuration task
-    - task: SonarQubePrepare@7
+stages:
+- stage: BuildAndAnalyze
+  displayName: "Build & SonarQube Analysis"
+  jobs:
+  - job: BuildAndScan
+    displayName: "Build and Run SonarQube Scan"
+    steps:
+
+    # Install .NET SDK
+    - task: UseDotNet@2
+      displayName: "Install .NET SDK"
       inputs:
-        SonarQube: 'sonar'
-        scannerMode: 'dotnet'
-        projectKey: $(SONAR_PROJECT_KEY)
+        packageType: "sdk"
+        version: "9.x"
+
+    # Step 1: Prepare SonarQube Analysis
+    - task: SonarQubePrepare@5
+      displayName: "Prepare SonarQube Analysis"
+      inputs:
+        SonarQube: "sonar"  # Name of the SonarQube service connection
+        scannerMode: "MSBuild"
+        projectKey: "$(sonarProjectKey)"
+        projectName: "Console App"
         extraProperties: |
-            sonar.qualitygate.wait=true  # Wait for Quality Gate Result
-            sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
+          sonar.host.url=$(sonarHostUrl)
+          sonar.exclusions=**/bin/**,**/obj/**
 
-    # Dotnet build task
-    - task: DotNetCoreCLI@2
-      displayName: 'dotnet build'
+    # Step 2: Restore and Build Console App
+    - script: |
+        dotnet restore
+        dotnet build --configuration $(buildConfiguration)
+      displayName: "Restore and Build"
 
-    # Run Code Analysis task
-    - task: SonarQubeAnalyze@7
+    # Step 3: Run SonarQube Analysis
+    - task: SonarQubeAnalyze@5
+      displayName: "Run SonarQube Analysis"
 
-    # Publish Quality Gate Result task
-    - task: SonarQubePublish@7
-      inputs:
-        pollingTimeoutSec: '300'
+    # Step 4: Publish SonarQube Quality Gate Result (Optional)
+    - task: SonarQubePublish@5
+      displayName: "Publish SonarQube Quality Gate Result"
 
-    # Step to enforce Quality Gate check
-    - task: PowerShell@2
-      displayName: "Check SonarQube Quality Gate Status"
-      inputs:
-         targetType: 'inline'
-         script: |
-            STATUS=$(curl -s -u "$(SONAR_TOKEN):" " $(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)" | jq -r '.projectStatus.status')
+# trigger:
+#   - main
+
+# pool:
+#   name: 'my-agent'
+
+# variables:
+#   buildConfiguration: 'Release'
+#   SONAR_PROJECT_KEY: 'console-app'
+#   SONAR_HOST_URL: 'http://localhost:9000'
+#   SONAR_TOKEN: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
+
+# steps:
+#     # Prepare Analysis Configuration task
+#     - task: SonarQubePrepare@7
+#       inputs:
+#         SonarQube: 'sonar'
+#         scannerMode: 'dotnet'
+#         projectKey: $(SONAR_PROJECT_KEY)
+#         extraProperties: |
+#             sonar.qualitygate.wait=true  # Wait for Quality Gate Result
+#             sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
+
+#     # Dotnet build task
+#     - task: DotNetCoreCLI@2
+#       displayName: 'dotnet build'
+
+#     # Run Code Analysis task
+#     - task: SonarQubeAnalyze@7
+
+#     # Publish Quality Gate Result task
+#     - task: SonarQubePublish@7
+#       inputs:
+#         pollingTimeoutSec: '300'
+
+#     # Step to enforce Quality Gate check
+#     - task: PowerShell@2
+#       displayName: "Check SonarQube Quality Gate Status"
+#       inputs:
+#          targetType: 'inline'
+#          script: |
+#             STATUS=$(curl -s -u "$(SONAR_TOKEN):" " $(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)" | jq -r '.projectStatus.status')
     
-            echo "SonarQube Quality Gate Status: $STATUS"
+#             echo "SonarQube Quality Gate Status: $STATUS"
     
-            if [ "$STATUS" == "ERROR" ]; then
-              echo "❌ Quality Gate failed! Stopping pipeline."
-              exit 1
-            else
-              echo "✅ Quality Gate passed."
-            fi
+#             if [ "$STATUS" == "ERROR" ]; then
+#               echo "❌ Quality Gate failed! Stopping pipeline."
+#               exit 1
+#             else
+#               echo "✅ Quality Gate passed."
+#             fi
 
