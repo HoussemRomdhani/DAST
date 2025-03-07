@@ -62,16 +62,17 @@ stages:
       inputs:
          targetType: 'inline'
          script: |
-            STATUS=$(curl -s -u "$(sonarToken):" " $(sonarHostUrl)/api/qualitygates/project_status?projectKey=$(sonarProjectKey)" | jq -r '.projectStatus.status')
-    
-            echo "SonarQube Quality Gate Status: $STATUS"
-    
-            if [ "$STATUS" == "ERROR" ]; then
-              echo "❌ Quality Gate failed! Stopping pipeline."
+            $sonarUrl = "$(sonarHostUrl)/api/qualitygates/project_status?projectKey=$(sonarProjectKey)"
+            $status = Invoke-RestMethod -Uri $sonarUrl -Headers @{Authorization=("Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$(sonarToken):")))} | Select-Object -ExpandProperty projectStatus | Select-Object -ExpandProperty status
+
+            Write-Host "SonarQube Quality Gate Status: $status"
+      
+            if ($status -eq "ERROR") {
+              Write-Host "❌ Quality Gate failed! Stopping pipeline."
               exit 1
-            else
-              echo "✅ Quality Gate passed."
-            fi
+            } else {
+              Write-Host "✅ Quality Gate passed."
+            }
 
 # trigger:
 #   - main
