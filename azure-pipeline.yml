@@ -43,6 +43,9 @@ stages:
     - script: |
          dotnet build --configuration $(buildConfiguration)
       displayName: "Build Solution"
+    
+    - task: SonarQubeAnalyze@7
+      displayName: "Run SonarQube Analysis"
 
         # Publish Quality Gate Result task
     - task: SonarQubePublish@7
