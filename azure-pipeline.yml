@@ -6,8 +6,7 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  SONAR_PROJECT_KEY: 'web-app'
-  SONAR_PROJECT_NAME: 'WebApp'
+  SONAR_PROJECT_KEY: 'console-app'
   SONAR_HOST_URL: 'http://localhost:9000'
   SONAR_TOKEN: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
 
