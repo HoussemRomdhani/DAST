@@ -29,7 +29,7 @@ stages:
     - task: SonarQubePrepare@7
       inputs:
        SonarQube: 'sonar'
-       scannerMode: "MSBuild"
+       scannerMode: "dotnet"
        projectKey: '$(SONAR_PROJECT_KEY)'
        extraProperties: |
         sonar.qualitygate.wait=true  # Wait for Quality Gate Result
