@@ -9,7 +9,7 @@ variables:
   SONAR_PROJECT_KEY: 'web-app'
   SONAR_PROJECT_NAME: 'WebApp'
   SONAR_HOST_URL: 'http://localhost:9000'
-  SONAR_TOKEN: 'sqa_c58e8d3b46e573be1597678db3970b1976a4efe1'
+  SONAR_TOKEN: 'squ_3c522424a700b988a47baa2d478fe60995e98c32'
   artifactName: "drop"
 
 stages:

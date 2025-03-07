@@ -29,5 +29,3 @@ services:
 
 volumes:
   postgres_data:
-
-# squ_7793b2b3dd0c299e317414d4c3e91340a324c66f
