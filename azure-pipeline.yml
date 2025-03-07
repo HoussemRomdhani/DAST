@@ -6,9 +6,9 @@ pool:
 
 variables:
   buildConfiguration: 'Release'
-  sonarProjectKey: 'console-app'
+  sonarProjectKey: 'web-app'
   sonarHostUrl: 'http://host.docker.internal:9000'  # SonarQube in Docker
-  sonarToken: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
+  sonarToken: 'squ_5d173a659c83a6f0ce12849355b4b7d389e36b94'
 
 stages:
 - stage: BuildAndAnalyze
