@@ -42,6 +42,10 @@ stages:
         dotnet restore
         dotnet build --configuration $(buildConfiguration)
       displayName: "Restore and Build"
+    
+    - powershell: |
+        $params = "$env:SONARQUBE_SCANNER_PARAMS" -replace '"sonar.branch.name":"[\w,/,-]*"\,?'
+        Write-Host "##vso[task.setvariable variable=SONARQUBE_SCANNER_PARAMS]$params"
 
     # Step 3: Run SonarQube Analysis
     - task: SonarQubeAnalyze@5
