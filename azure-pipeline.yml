@@ -8,7 +8,7 @@ variables:
   buildConfiguration: 'Release'
   sonarProjectKey: 'web-app'
   sonarHostUrl: 'http://host.docker.internal:9000'  # SonarQube in Docker
-  sonarToken: 'squ_5d173a659c83a6f0ce12849355b4b7d389e36b94'
+  sonarToken: 'squ_7f846ed345d0670b244fa4a8bfd25caed4cf8d5f'
 
 stages:
 - stage: BuildAndAnalyze
