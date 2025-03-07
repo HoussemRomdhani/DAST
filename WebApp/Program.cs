@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 
 namespace WebApp
 {
@@ -6,11 +6,11 @@ namespace WebApp
     {
         public static void Main(string[] args)
         {
-            Console.WriteLine("Enter username:");
+            Console.Write("Enter username: ");
             string username = Console.ReadLine();
 
             string connectionString = "Server=myServer;Database=myDB;User Id=myUser;Password=myPass;";
-            string query = "SELECT * FROM Users WHERE Username = '" + username + "'";
+            string query = "SELECT * FROM Users WHERE Username = '" + username + "'"; // ❌ Vulnerable to SQL Injection
 
             using (SqlConnection conn = new(connectionString))
             using (SqlCommand cmd = new(query, conn))

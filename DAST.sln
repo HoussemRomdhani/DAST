@@ -4,6 +4,8 @@ VisualStudioVersion = 17.13.35806.99
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleApp", "ConsoleApp\ConsoleApp.csproj", "{89617D4F-78C2-407A-AEE2-4AFFAD262E7F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApp", "WebApp\WebApp.csproj", "{79546C02-EF50-4A0C-BEF1-954D3F46654F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,6 +16,10 @@ Global
 		{89617D4F-78C2-407A-AEE2-4AFFAD262E7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{89617D4F-78C2-407A-AEE2-4AFFAD262E7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{89617D4F-78C2-407A-AEE2-4AFFAD262E7F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{79546C02-EF50-4A0C-BEF1-954D3F46654F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{79546C02-EF50-4A0C-BEF1-954D3F46654F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{79546C02-EF50-4A0C-BEF1-954D3F46654F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{79546C02-EF50-4A0C-BEF1-954D3F46654F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
