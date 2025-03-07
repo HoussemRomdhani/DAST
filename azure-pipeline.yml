@@ -77,7 +77,3 @@ stages:
       inputs:
         pathToPublish: "$(Build.ArtifactStagingDirectory)"
         artifactName: "$(artifactName)"
-
-
-
-
