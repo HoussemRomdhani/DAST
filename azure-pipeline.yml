@@ -30,7 +30,7 @@ stages:
       displayName: "Prepare SonarQube Analysis"
       inputs:
         SonarQube: "sonar"  # Name of the SonarQube service connection
-        scannerMode: "MSBuild"
+        scannerMode: "dotnet"
         projectKey: "$(sonarProjectKey)"
         projectName: "Console App"
         extraProperties: |
