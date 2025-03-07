@@ -40,6 +40,10 @@ stages:
         sonar.cs.vscoveragexml.reportsPaths=$(Build.SourcesDirectory)/**/coverage.xml
         sonar.exclusions=**/bin/**,**/obj/**,**/wwwroot/lib/**
 
+    - script: |
+         dotnet build --configuration $(buildConfiguration)
+      displayName: "Build Solution"
+
         # Publish Quality Gate Result task
     - task: SonarQubePublish@7
       inputs:
@@ -63,10 +67,7 @@ stages:
           Write-Host "✅ Quality Gate passed."
         }
     
-    - script: |
-        dotnet build --configuration $(buildConfiguration)
-      displayName: "Build Solution"
-
+    
     - script: |
         dotnet publish -c $(buildConfiguration) -o $(Build.ArtifactStagingDirectory)
       displayName: "Publish Web App"
