@@ -8,7 +8,7 @@ namespace WebApp.Repositories
         private readonly string connectionString;
         public BookRepository(string connectionString)
         {
-              this.connectionString = connectionString;
+            this.connectionString = connectionString;
         }
         // SQL Injection vulnerability
         public Book? GetBook(string title)
@@ -19,18 +19,13 @@ namespace WebApp.Repositories
             {
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
-                if (reader.Read())
-                {
-                    return new Book
+
+                return reader.Read()
+                    ? new Book
                     {
                         Id = reader.GetInt32(0),
                         Title = reader.GetString(1)
-                    };
-                }
-                else
-                {
-                    return null;
-                }
+                    } : null;
             }
         }
 
@@ -45,18 +40,13 @@ namespace WebApp.Repositories
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
-                if (reader.Read())
-                {
-                    return new Book
+                return reader.Read()
+                    ? new Book
                     {
                         Id = reader.GetInt32(0),
                         Title = reader.GetString(1)
-                    };
-                }
-                else
-                {
-                    return null;
-                }
+                    }
+                    : null;
             }
         }
     }
