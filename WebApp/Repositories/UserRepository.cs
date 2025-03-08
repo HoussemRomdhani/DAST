@@ -55,4 +55,8 @@ public class UserRepository
 
         return user;
     }
+
+    public void CreateUser(User user)
+    {
+    }
 }
