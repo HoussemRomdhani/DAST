@@ -12,29 +12,35 @@ variables:
   sonarToken: '963d3f1e8d2f6344886bba89e8c4dc9bc6b70e22'  # Store this in Azure DevOps secrets
 
 stages:
-- task: SonarCloudPrepare@1
-  inputs:
-    SonarCloud: 'sonar'  # Replace with your SonarCloud service connection name
-    organization: 'houssem-romdhani'  # Replace with your SonarCloud organization key
-    scannerMode: 'MSBuild'
-    projectKey: 'houssem-romdhani_web-app'  # Replace with your SonarCloud project key
-    extraProperties: |
-      sonar.exclusions=**/bin/**,**/obj/**
+- stage: BuildAndAnalyze
+  displayName: "Build & SonarCloud Analysis"
+  jobs:
+  - job: SonarCloudScan
+    displayName: "Run SonarCloud Analysis"
+    steps:
+    - task: SonarCloudPrepare@1
+      inputs:
+        SonarCloud: 'sonar'  # Replace with your SonarCloud service connection name
+        organization: 'houssem-romdhani'  # Replace with your SonarCloud organization key
+        scannerMode: 'MSBuild'
+        projectKey: 'houssem-romdhani_web-app'  # Replace with your SonarCloud project key
+        extraProperties: |
+          sonar.exclusions=**/bin/**,**/obj/**
 
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '9.x'  # Use your .NET version
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '9.x'  # Use your .NET version
 
-- script: |
-    dotnet build --configuration Release
-  displayName: 'Build Application'
+    - script: |
+        dotnet build --configuration Release
+      displayName: 'Build Application'
 
-- task: SonarCloudAnalyze@1
+    - task: SonarCloudAnalyze@1
 
-- task: SonarCloudPublish@1
-  inputs:
-    pollingTimeoutSec: '300'
+    - task: SonarCloudPublish@1
+      inputs:
+        pollingTimeoutSec: '300'
 
 # stages:
 # - stage: BuildAndAnalyze
