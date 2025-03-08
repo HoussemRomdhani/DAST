@@ -4,81 +4,125 @@
 pool:
   name: 'my-agent'
 
-
 variables:
-  sonarProjectKey: 'houssem-romdhani_web-app'  # Change to your SonarCloud project key
-  sonarOrganization: 'houssem-romdhani'  # Change to your SonarCloud organization
-  sonarHostUrl: 'https://sonarcloud.io'
-  sonarToken: '963d3f1e8d2f6344886bba89e8c4dc9bc6b70e22'  # Store this in Azure DevOps secrets
+  buildConfiguration: 'Release'
+  sonarProjectKey: 'web-app'
+  sonarHostUrl: 'http://host.docker.internal:9000'
+  sonarToken: 'squ_2c1275ef76c3de0679665588c765599fb61f27cc'
 
 stages:
 - stage: BuildAndAnalyze
-  displayName: "Build & SonarCloud Analysis"
+  displayName: "Build & SonarQube Analysis"
   jobs:
-  - job: SonarCloudScan
-    displayName: "Run SonarCloud Analysis"
+  - job: BuildAndScan
+    displayName: "Build and Run SonarQube Scan"
     steps:
-    - task: SonarCloudPrepare@1
+
+    # Install .NET SDK
+    - task: UseDotNet@2
+      displayName: "Install .NET SDK"
       inputs:
-        SonarCloud: 'sonar'  # Replace with your SonarCloud service connection name
-        organization: 'houssem-romdhani'  # Replace with your SonarCloud organization key
-        scannerMode: 'MSBuild'
-        projectKey: 'houssem-romdhani_web-app'  # Replace with your SonarCloud project key
+        packageType: "sdk"
+        version: "9.x"
+
+    # Step 1: Prepare SonarQube Analysis
+    - task: SonarQubePrepare@7
+      displayName: "Prepare SonarQube Analysis"
+      inputs:
+        SonarQube: "sonar"  # Name of the SonarQube service connection
+        scannerMode: "dotnet"
+        projectKey: "$(sonarProjectKey)"
+        projectName: "Console App"
         extraProperties: |
+          sonar.host.url=$(sonarHostUrl)
           sonar.exclusions=**/bin/**,**/obj/**
 
-    - task: UseDotNet@2
-      inputs:
-        packageType: 'sdk'
-        version: '9.x'  # Use your .NET version
-
+    # Step 2: Restore and Build Console App
     - script: |
-        dotnet build --configuration Release
-      displayName: 'Build Application'
+        dotnet restore
+        dotnet build --configuration $(buildConfiguration)
+      displayName: "Restore and Build"
+    
+    - powershell: |
+        $params = "$env:SONARQUBE_SCANNER_PARAMS" -replace '"sonar.branch.name":"[\w,/,-]*"\,?'
+        Write-Host "##vso[task.setvariable variable=SONARQUBE_SCANNER_PARAMS]$params"
 
-    - task: SonarCloudAnalyze@1
+    # Step 3: Run SonarQube Analysis
+    - task: SonarQubeAnalyze@7
+      displayName: "Run SonarQube Analysis"
 
-    - task: SonarCloudPublish@1
+    # Publish Quality Gate Result task
+    - task: SonarQubePublish@7
       inputs:
         pollingTimeoutSec: '300'
 
-# stages:
-# - stage: BuildAndAnalyze
-#   displayName: "Build & SonarCloud Analysis"
-#   jobs:
-#   - job: SonarCloudScan
-#     displayName: "Run SonarCloud Analysis"
-#     steps:
+    # Step to enforce Quality Gate check
+    - task: PowerShell@2
+      displayName: "Check SonarQube Quality Gate Status"
+      inputs:
+         targetType: 'inline'
+         script: |
+            $sonarUrl = "$(sonarHostUrl)/api/qualitygates/project_status?projectKey=$(sonarProjectKey)"
+            $status = Invoke-RestMethod -Uri $sonarUrl -Headers @{Authorization=("Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$(sonarToken):")))} | Select-Object -ExpandProperty projectStatus | Select-Object -ExpandProperty status
 
-#     # Install .NET SDK
-#     - task: UseDotNet@2
-#       displayName: "Install .NET SDK"
+            Write-Host "SonarQube Quality Gate Status: $status"
+      
+            if ($status -eq "ERROR") {
+              Write-Host "❌ Quality Gate failed! Stopping pipeline."
+              exit 1
+            } else {
+              Write-Host "✅ Quality Gate passed."
+            }
+
+# trigger:
+#   - main
+
+# pool:
+#   name: 'my-agent'
+
+# variables:
+#   buildConfiguration: 'Release'
+#   SONAR_PROJECT_KEY: 'console-app'
+#   SONAR_HOST_URL: 'http://localhost:9000'
+#   SONAR_TOKEN: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
+
+# steps:
+#     # Prepare Analysis Configuration task
+#     - task: SonarQubePrepare@7
 #       inputs:
-#         packageType: "sdk"
-#         version: "9.x"
+#         SonarQube: 'sonar'
+#         scannerMode: 'dotnet'
+#         projectKey: $(SONAR_PROJECT_KEY)
+#         extraProperties: |
+#             sonar.qualitygate.wait=true  # Wait for Quality Gate Result
+#             sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
 
-#     # Install SonarScanner for .NET
-#     - script: |
-#         dotnet tool install --global dotnet-sonarscanner
-#       displayName: "Install dotnet-sonarscanner"
+#     # Dotnet build task
+#     - task: DotNetCoreCLI@2
+#       displayName: 'dotnet build'
 
-#     # Prepare SonarCloud Analysis
-#     - script: |
-#         dotnet-sonarscanner begin /k:"$(sonarProjectKey)" /o:"$(sonarOrganization)" /d:sonar.host.url="$(sonarHostUrl)" /d:sonar.token="$(sonarToken)"
-#       displayName: "Prepare SonarCloud Analysis"
+#     # Run Code Analysis task
+#     - task: SonarQubeAnalyze@7
 
-#     # Restore and Build the .NET Project
-#     - script: |
-#         dotnet restore
-#         dotnet build --configuration Release
-#       displayName: "Restore and Build"
+#     # Publish Quality Gate Result task
+#     - task: SonarQubePublish@7
+#       inputs:
+#         pollingTimeoutSec: '300'
 
-#     # Run SonarCloud Analysis
-#     - script: |
-#         dotnet-sonarscanner end /d:sonar.token="$(sonarToken)"
-#       displayName: "Run SonarCloud Analysis"
-
-#     # Publish SonarCloud Quality Gate Result
-#     # - task: SonarCloudAnalyze@1
-#     #   displayName: "Publish SonarCloud Quality Gate Result"
+#     # Step to enforce Quality Gate check
+#     - task: PowerShell@2
+#       displayName: "Check SonarQube Quality Gate Status"
+#       inputs:
+#          targetType: 'inline'
+#          script: |
+#             STATUS=$(curl -s -u "$(SONAR_TOKEN):" " $(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)" | jq -r '.projectStatus.status')
+    
+#             echo "SonarQube Quality Gate Status: $STATUS"
+    
+#             if [ "$STATUS" == "ERROR" ]; then
+#               echo "❌ Quality Gate failed! Stopping pipeline."
+#               exit 1
+#             else
+#               echo "✅ Quality Gate passed."
+#             fi
 
