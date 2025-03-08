@@ -27,10 +27,10 @@ stages:
         version: "9.x"
 
     # 📌 Step 1: Install OWASP Dependency-Check
-    - script: |
-          wget https://github.com/jeremylong/DependencyCheck/releases/latest/download/dependency-check.zip
-          unzip dependency-check.zip -d dependency-check
-      displayName: 'Download OWASP Dependency-Check'
+    - powershell: |
+          Invoke-WebRequest -Uri "https://github.com/jeremylong/DependencyCheck/releases/latest/download/dependency-check.zip" -OutFile "dependency-check.zip"
+          Expand-Archive -Path "dependency-check.zip" -DestinationPath "dependency-check"
+      displayName: 'Download and Extract OWASP Dependency-Check'
 
       # 📌 Step 2: Run Security Scan on NuGet Packages
     - script: |
