@@ -4,6 +4,7 @@
 pool:
   name: 'my-agent'
 
+
 variables:
   sonarProjectKey: 'houssem-romdhani_web-app'  # Change to your SonarCloud project key
   sonarOrganization: 'houssem-romdhani'  # Change to your SonarCloud organization
@@ -11,42 +12,67 @@ variables:
   sonarToken: '963d3f1e8d2f6344886bba89e8c4dc9bc6b70e22'  # Store this in Azure DevOps secrets
 
 stages:
-- stage: BuildAndAnalyze
-  displayName: "Build & SonarCloud Analysis"
-  jobs:
-  - job: SonarCloudScan
-    displayName: "Run SonarCloud Analysis"
-    steps:
+- task: SonarCloudPrepare@1
+  inputs:
+    SonarCloud: 'sonar'  # Replace with your SonarCloud service connection name
+    organization: 'houssem-romdhani'  # Replace with your SonarCloud organization key
+    scannerMode: 'MSBuild'
+    projectKey: 'houssem-romdhani_web-app'  # Replace with your SonarCloud project key
+    extraProperties: |
+      sonar.exclusions=**/bin/**,**/obj/**
 
-    # Install .NET SDK
-    - task: UseDotNet@2
-      displayName: "Install .NET SDK"
-      inputs:
-        packageType: "sdk"
-        version: "9.x"
+- task: UseDotNet@2
+  inputs:
+    packageType: 'sdk'
+    version: '9.x'  # Use your .NET version
 
-    # Install SonarScanner for .NET
-    - script: |
-        dotnet tool install --global dotnet-sonarscanner
-      displayName: "Install dotnet-sonarscanner"
+- script: |
+    dotnet build --configuration Release
+  displayName: 'Build Application'
 
-    # Prepare SonarCloud Analysis
-    - script: |
-        dotnet-sonarscanner begin /k:"$(sonarProjectKey)" /o:"$(sonarOrganization)" /d:sonar.host.url="$(sonarHostUrl)" /d:sonar.token="$(sonarToken)"
-      displayName: "Prepare SonarCloud Analysis"
+- task: SonarCloudAnalyze@1
 
-    # Restore and Build the .NET Project
-    - script: |
-        dotnet restore
-        dotnet build --configuration Release
-      displayName: "Restore and Build"
+- task: SonarCloudPublish@1
+  inputs:
+    pollingTimeoutSec: '300'
 
-    # Run SonarCloud Analysis
-    - script: |
-        dotnet-sonarscanner end /d:sonar.token="$(sonarToken)"
-      displayName: "Run SonarCloud Analysis"
+# stages:
+# - stage: BuildAndAnalyze
+#   displayName: "Build & SonarCloud Analysis"
+#   jobs:
+#   - job: SonarCloudScan
+#     displayName: "Run SonarCloud Analysis"
+#     steps:
 
-    # Publish SonarCloud Quality Gate Result
-    # - task: SonarCloudAnalyze@1
-    #   displayName: "Publish SonarCloud Quality Gate Result"
+#     # Install .NET SDK
+#     - task: UseDotNet@2
+#       displayName: "Install .NET SDK"
+#       inputs:
+#         packageType: "sdk"
+#         version: "9.x"
+
+#     # Install SonarScanner for .NET
+#     - script: |
+#         dotnet tool install --global dotnet-sonarscanner
+#       displayName: "Install dotnet-sonarscanner"
+
+#     # Prepare SonarCloud Analysis
+#     - script: |
+#         dotnet-sonarscanner begin /k:"$(sonarProjectKey)" /o:"$(sonarOrganization)" /d:sonar.host.url="$(sonarHostUrl)" /d:sonar.token="$(sonarToken)"
+#       displayName: "Prepare SonarCloud Analysis"
+
+#     # Restore and Build the .NET Project
+#     - script: |
+#         dotnet restore
+#         dotnet build --configuration Release
+#       displayName: "Restore and Build"
+
+#     # Run SonarCloud Analysis
+#     - script: |
+#         dotnet-sonarscanner end /d:sonar.token="$(sonarToken)"
+#       displayName: "Run SonarCloud Analysis"
+
+#     # Publish SonarCloud Quality Gate Result
+#     # - task: SonarCloudAnalyze@1
+#     #   displayName: "Publish SonarCloud Quality Gate Result"
 
