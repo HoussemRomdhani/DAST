@@ -59,4 +59,9 @@ public class UserRepository
     public void CreateUser(User user)
     {
     }
+
+    internal User? GetUser(string email, string password)
+    {
+        throw new NotImplementedException();
+    }
 }

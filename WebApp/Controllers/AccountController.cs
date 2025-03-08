@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -46,6 +47,37 @@ public class AccountController : Controller
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password)
         };
         userRepository.CreateUser(user);
+
+        return Ok();
+    }
+
+    // Insecure Design
+    [HttpPost]
+    [Route("v0/login")]
+    public IActionResult Login([FromBody] LoginRequest request)
+    {
+        User? user = userRepository.GetUser(request.Email, request.Password);
+
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
+        return Ok();
+    }
+
+   
+    [HttpPost]
+    [Route("login")]
+    [EnableRateLimiting("login_policy")]
+    public IActionResult Login2([FromBody] LoginRequest request)
+    {
+        User? user = userRepository.GetUser(request.Email, request.Password);
+
+        if (user == null)
+        {
+            return Unauthorized();
+        }
 
         return Ok();
     }
