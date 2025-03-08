@@ -7,8 +7,9 @@ pool:
 variables:
   buildConfiguration: 'Release'
   sonarProjectKey: 'web-app'
+  sonarQubeServiceConnection: 'sonar'
   sonarHostUrl: 'http://host.docker.internal:9000'
-  sonarToken: 'squ_2c1275ef76c3de0679665588c765599fb61f27cc'
+  sonarToken: "${SONAR_TOKEN}"
 
 stages:
 - stage: BuildAndAnalyze
@@ -29,10 +30,9 @@ stages:
     - task: SonarQubePrepare@7
       displayName: "Prepare SonarQube Analysis"
       inputs:
-        SonarQube: "sonar"  # Name of the SonarQube service connection
+        SonarQube: "$(sonarQubeServiceConnection)"  # Name of the SonarQube service connection
         scannerMode: "dotnet"
         projectKey: "$(sonarProjectKey)"
-        projectName: "Console App"
         extraProperties: |
           sonar.host.url=$(sonarHostUrl)
           sonar.exclusions=**/bin/**,**/obj/**
