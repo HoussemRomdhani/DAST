@@ -26,6 +26,27 @@ stages:
         packageType: "sdk"
         version: "9.x"
 
+    # 📌 Step 1: Install OWASP Dependency-Check
+    - script: |
+          wget https://github.com/jeremylong/DependencyCheck/releases/latest/download/dependency-check.zip
+          unzip dependency-check.zip -d dependency-check
+      displayName: 'Download OWASP Dependency-Check'
+
+      # 📌 Step 2: Run Security Scan on NuGet Packages
+    - script: |
+          dependency-check/bin/dependency-check.sh \
+          --scan $(Build.SourcesDirectory) \
+          --format XML --format HTML --format JSON \
+          --out $(Build.ArtifactStagingDirectory)/dependency-check-report
+      displayName: 'Run OWASP Dependency-Check'
+
+       # 📌 Step 5: Publish OWASP Security Report as Artifact
+    - task: PublishBuildArtifacts@1
+      inputs:
+        pathToPublish: '$(Build.ArtifactStagingDirectory)/dependency-check-report'
+        artifactName: 'SecurityReports'
+      displayName: 'Publish OWASP Security Report'
+
     # Step 1: Prepare SonarQube Analysis
     - task: SonarQubePrepare@7
       displayName: "Prepare SonarQube Analysis"
