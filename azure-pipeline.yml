@@ -28,7 +28,7 @@ stages:
 
     # 📌 Step 1: Install OWASP Dependency-Check
     - powershell: |
-          Invoke-WebRequest -Uri "https://github.com/jeremylong/DependencyCheck/releases/latest/download/dependency-check.zip" -OutFile "dependency-check.zip"
+          Start-BitsTransfer -Source "https://github.com/jeremylong/DependencyCheck/releases/latest/download/dependency-check.zip" -Destination "dependency-check.zip"
           Expand-Archive -Path "dependency-check.zip" -DestinationPath "dependency-check"
       displayName: 'Download and Extract OWASP Dependency-Check'
 
