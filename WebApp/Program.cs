@@ -1,10 +1,20 @@
-﻿namespace WebApp;
+﻿using WebApp.Repositories;
+
+namespace WebApp;
 
 public class Program
 {
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
+
+        // Fix : Use environment variables or secret management tools
+        builder.Services.AddSingleton(new BookRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
+        builder.Services.AddSingleton(new UserRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
+
+        // Security Misconfiguration
+        builder.Services.AddSingleton(new BookRepository("Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore"));
+        builder.Services.AddSingleton(new UserRepository("Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore"));
 
         builder.Services.AddControllersWithViews();
 
