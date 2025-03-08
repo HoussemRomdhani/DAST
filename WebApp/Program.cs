@@ -12,7 +12,7 @@ public class Program
         builder.Services.AddSingleton(new BookRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
         builder.Services.AddSingleton(new UserRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
 
-        // Security Misconfiguration
+        // Security Misconfiguration & Hardcoded credentials
         builder.Services.AddSingleton(new BookRepository("Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore"));
         builder.Services.AddSingleton(new UserRepository("Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore"));
 
@@ -38,3 +38,4 @@ public class Program
         app.Run();
     }
 }
+
