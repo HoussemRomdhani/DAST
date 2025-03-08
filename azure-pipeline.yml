@@ -47,5 +47,5 @@ stages:
       displayName: "Run SonarCloud Analysis"
 
     # Publish SonarCloud Quality Gate Result
-    - task: SonarCloudAnalyze@1
-      displayName: "Publish SonarCloud Quality Gate Result"
+    # - task: SonarCloudAnalyze@1
+    #   displayName: "Publish SonarCloud Quality Gate Result"
