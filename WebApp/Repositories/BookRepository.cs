@@ -10,6 +10,8 @@ public class BookRepository
     {
         this.connectionString = connectionString;
     }
+
+
     // SQL Injection vulnerability
     public Book? GetBook(string title)
     {

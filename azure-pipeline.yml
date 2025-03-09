@@ -9,7 +9,7 @@ variables:
   sonarProjectKey: 'web-app'
   sonarQubeServiceConnection: 'sonar'
   sonarHostUrl: 'http://host.docker.internal:9000'
-  sonarToken: "squ_60f71c3db53d7d0a63807b4974ca43120d074411"
+  sonarToken: "d6fd8b17ee2dc22f93ac98f22d61d94f0dd24db6"
   imageName: 'web-app'
   webAppUrl: 'http://localhost:32769'
 
@@ -32,7 +32,7 @@ stages:
     - task: SonarQubePrepare@7
       displayName: "Prepare SonarQube Analysis"
       inputs:
-        SonarQube: "$(sonarQubeServiceConnection)"  # Name of the SonarQube service connection
+        SonarQube: "$(sonarQubeServiceConnection)" 
         scannerMode: "dotnet"
         projectKey: "$(sonarProjectKey)"
         extraProperties: |
@@ -76,7 +76,7 @@ stages:
               Write-Host "✅ Quality Gate passed."
             }
  
-# ➤ 3️⃣ DAST (Dynamic Application Security Testing with OWASP ZAP)
+# DAST (Dynamic Application Security Testing with OWASP ZAP)
 - stage: DAST_Scan
   displayName: "Dynamic Security Testing with OWASP ZAP"
   dependsOn: BuildAndAnalyze
