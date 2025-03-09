@@ -11,10 +11,10 @@ EXPOSE 8080
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["WebApp/WebApp.csproj", "WebApp/"]
-RUN dotnet restore "./WebApp/WebApp.csproj"
+COPY ["WebApp.csproj", "."]
+RUN dotnet restore "./WebApp.csproj"
 COPY . .
-WORKDIR "/src/WebApp"
+WORKDIR "/src/."
 RUN dotnet build "./WebApp.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 # This stage is used to publish the service project to be copied to the final stage

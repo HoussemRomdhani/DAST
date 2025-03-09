@@ -10,8 +10,8 @@ variables:
   sonarQubeServiceConnection: 'sonar'
   sonarHostUrl: 'http://host.docker.internal:9000'
   sonarToken: "squ_2c1275ef76c3de0679665588c765599fb61f27cc"
-  dockerfilePath: './Dockerfile'
   imageName: 'web-app'
+  webAppUrl: 'http://localhost:32769'
 
 stages:
 - stage: BuildAndAnalyze
@@ -76,32 +76,38 @@ stages:
             #   Write-Host "✅ Quality Gate passed."
             # }
  
-  - job: BuildAndRunDocker
-    displayName: 'Build and Run Docker Container Locally'
-    steps:
-      # Step 1: Checkout the repository
-      - checkout: self
+# ➤ 3️⃣ DAST (Dynamic Application Security Testing with OWASP ZAP)
+- stage: DAST_Scan
+  displayName: "Dynamic Security Testing with OWASP ZAP"
+  dependsOn: BuildAndAnalyze
+  jobs:
+      - job: DAST_Scan
+        displayName: "Run OWASP ZAP Scan"
+        steps:
+          - task: Bash@3
+            displayName: "Start OWASP ZAP in Daemon Mode"
+            inputs:
+              targetType: "inline"
+              script: |
+                docker run -u root -d --rm \
+                -p 8080:8080 -p 8090:8090 \
+                -v $(pwd):/zap/wrk:rw \
+                ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8080
 
-      # Step 3: Build the Docker image
-      - script: |
-          docker build -t $(imageName) -f $(dockerfilePath) .
-        displayName: 'Build Docker Image'
+          - task: Bash@3
+            displayName: "Run ZAP Baseline Scan"
+            inputs:
+              targetType: "inline"
+              script: |
+                docker run --rm -v $(pwd):/zap/wrk:rw \
+                ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:32769 -r zap_report.html
 
-      # Step 4: Run the Docker container locally
-      - script: |
-          docker run -d -p 8080:80 --name $(imageName)-container $(imageName)
-        displayName: 'Run Docker Container Locally'
-
-      # Step 5: Check if the container is running (Optional)
-      - script: |
-          docker ps
-        displayName: 'Check Running Docker Containers'
-
-      # Optional Step 6: Clean up - Stop and remove the Docker container
-      - script: |
-          docker stop $(imageName)-container
-          docker rm $(imageName)-container
-        displayName: 'Clean Up Docker Container'
+          - task: PublishPipelineArtifact@1
+            displayName: "Publish ZAP Scan Report"
+            inputs:
+              targetPath: "zap_report.html"
+              artifact: "ZAPScanReport"
+             
 
 # trigger:
 #   - main
