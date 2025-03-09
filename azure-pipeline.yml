@@ -33,7 +33,7 @@ stages:
       displayName: "Prepare SonarQube Analysis"
       inputs:
         SonarQube: "$(sonarQubeServiceConnection)" 
-        scannerMode: "dotnet"
+        scannerMode: "MSBuild"
         projectKey: "$(sonarProjectKey)"
         extraProperties: |
           sonar.host.url=$(sonarHostUrl)
