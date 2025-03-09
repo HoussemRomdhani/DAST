@@ -2,14 +2,14 @@
   - main
 
 pool:
-  name: 'my-agent'
+  name: 'dast'
 
 variables:
   buildConfiguration: 'Release'
   sonarProjectKey: 'web-app'
   sonarQubeServiceConnection: 'sonar'
   sonarHostUrl: 'http://host.docker.internal:9000'
-  sonarToken: "d6fd8b17ee2dc22f93ac98f22d61d94f0dd24db6"
+  sonarToken: "squ_60f71c3db53d7d0a63807b4974ca43120d074411"
   imageName: 'web-app'
   webAppUrl: 'http://localhost:32769'
 
@@ -33,7 +33,7 @@ stages:
       displayName: "Prepare SonarQube Analysis"
       inputs:
         SonarQube: "$(sonarQubeServiceConnection)" 
-        scannerMode: "MSBuild"
+        scannerMode: "dotnet"
         projectKey: "$(sonarProjectKey)"
         extraProperties: |
           sonar.host.url=$(sonarHostUrl)
