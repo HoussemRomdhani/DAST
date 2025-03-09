@@ -84,22 +84,22 @@ stages:
       - job: DAST_Scan
         displayName: "Run OWASP ZAP Scan"
         steps:
-          - task: Bash@3
+          - task: PowerShell@2
             displayName: "Start OWASP ZAP in Daemon Mode"
             inputs:
               targetType: "inline"
               script: |
                 docker run -u root -d --rm \
                 -p 8080:8080 -p 8090:8090 \
-                -v $(pwd):/zap/wrk:rw \
+                -v $(Build.SourcesDirectory):/zap/wrk:rw \
                 ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8080
 
-          - task: Bash@3
+          - task: PowerShell@2
             displayName: "Run ZAP Baseline Scan"
             inputs:
               targetType: "inline"
               script: |
-                docker run --rm -v $(pwd):/zap/wrk:rw \
+                docker run --rm -v $(Build.SourcesDirectory):/zap/wrk:rw \
                 ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:32769 -r zap_report.html
 
           - task: PublishPipelineArtifact@1
