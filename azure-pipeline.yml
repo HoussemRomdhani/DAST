@@ -82,10 +82,6 @@ stages:
       # Step 1: Checkout the repository
       - checkout: self
 
-      # Step 2: Set up Docker (using Azure DevOps task to configure Docker)
-      - task: UseDocker@2
-        displayName: 'Set up Docker'
-
       # Step 3: Build the Docker image
       - script: |
           docker build -t $(imageName) -f $(dockerfilePath) .
