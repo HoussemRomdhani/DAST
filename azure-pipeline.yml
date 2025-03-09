@@ -69,12 +69,12 @@ stages:
 
             Write-Host "SonarQube Quality Gate Status: $status"
       
-            # if ($status -eq "ERROR") {
-            #   Write-Host "❌ Quality Gate failed! Stopping pipeline."
-            #   exit 1
-            # } else {
-            #   Write-Host "✅ Quality Gate passed."
-            # }
+            if ($status -eq "ERROR") {
+              Write-Host "❌ Quality Gate failed! Stopping pipeline."
+              exit 1
+            } else {
+              Write-Host "✅ Quality Gate passed."
+            }
  
 # ➤ 3️⃣ DAST (Dynamic Application Security Testing with OWASP ZAP)
 - stage: DAST_Scan
@@ -96,64 +96,10 @@ stages:
             inputs:
               targetType: "inline"
               script: |
-                docker run --rm -v "$(Build.SourcesDirectory):/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:32770 -r zap_report.html
+                docker run --rm -v "$(Build.SourcesDirectory):/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t $(webAppUrl) -r zap_report.html
 
           - task: PublishPipelineArtifact@1
             displayName: "Publish ZAP Scan Report"
             inputs:
               targetPath: "zap_report.html"
               artifact: "ZAPScanReport"
-             
-
-# trigger:
-#   - main
-
-# pool:
-#   name: 'my-agent'
-
-# variables:
-#   buildConfiguration: 'Release'
-#   SONAR_PROJECT_KEY: 'console-app'
-#   SONAR_HOST_URL: 'http://localhost:9000'
-#   SONAR_TOKEN: 'squ_c92130b72fe2aaa26215c39f0e61c547c5d47599'
-
-# steps:
-#     # Prepare Analysis Configuration task
-#     - task: SonarQubePrepare@7
-#       inputs:
-#         SonarQube: 'sonar'
-#         scannerMode: 'dotnet'
-#         projectKey: $(SONAR_PROJECT_KEY)
-#         extraProperties: |
-#             sonar.qualitygate.wait=true  # Wait for Quality Gate Result
-#             sonar.report.export.path=sonarqube-report.json  # Export SonarQube Report
-
-#     # Dotnet build task
-#     - task: DotNetCoreCLI@2
-#       displayName: 'dotnet build'
-
-#     # Run Code Analysis task
-#     - task: SonarQubeAnalyze@7
-
-#     # Publish Quality Gate Result task
-#     - task: SonarQubePublish@7
-#       inputs:
-#         pollingTimeoutSec: '300'
-
-#     # Step to enforce Quality Gate check
-#     - task: PowerShell@2
-#       displayName: "Check SonarQube Quality Gate Status"
-#       inputs:
-#          targetType: 'inline'
-#          script: |
-#             STATUS=$(curl -s -u "$(SONAR_TOKEN):" " $(SONAR_HOST_URL)/api/qualitygates/project_status?projectKey=$(SONAR_PROJECT_KEY)" | jq -r '.projectStatus.status')
-    
-#             echo "SonarQube Quality Gate Status: $STATUS"
-    
-#             if [ "$STATUS" == "ERROR" ]; then
-#               echo "❌ Quality Gate failed! Stopping pipeline."
-#               exit 1
-#             else
-#               echo "✅ Quality Gate passed."
-#             fi
-
