@@ -84,7 +84,7 @@ stages:
 
       # Step 3: Build the Docker image
       - script: |
-          Start-Process docker -ArgumentList "build -t $(imageName) -f $(dockerfilePath) ." -Verb RunAs
+          runas /user:Administrator "docker build -t $(imageName) -f $(dockerfilePath) ."
         displayName: 'Build Docker Image'
 
       # Step 4: Run the Docker container locally
