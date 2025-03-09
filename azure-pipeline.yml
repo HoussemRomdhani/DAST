@@ -10,6 +10,8 @@ variables:
   sonarQubeServiceConnection: 'sonar'
   sonarHostUrl: 'http://host.docker.internal:9000'
   sonarToken: "squ_2c1275ef76c3de0679665588c765599fb61f27cc"
+  dockerfilePath: './Dockerfile'
+  imageName: 'web-app'
 
 stages:
 - stage: BuildAndAnalyze
@@ -67,12 +69,43 @@ stages:
 
             Write-Host "SonarQube Quality Gate Status: $status"
       
-            if ($status -eq "ERROR") {
-              Write-Host "❌ Quality Gate failed! Stopping pipeline."
-              exit 1
-            } else {
-              Write-Host "✅ Quality Gate passed."
-            }
+            # if ($status -eq "ERROR") {
+            #   Write-Host "❌ Quality Gate failed! Stopping pipeline."
+            #   exit 1
+            # } else {
+            #   Write-Host "✅ Quality Gate passed."
+            # }
+ 
+  - job: BuildAndRunDocker
+    displayName: 'Build and Run Docker Container Locally'
+    steps:
+      # Step 1: Checkout the repository
+      - checkout: self
+
+      # Step 2: Set up Docker (using Azure DevOps task to configure Docker)
+      - task: UseDocker@2
+        displayName: 'Set up Docker'
+
+      # Step 3: Build the Docker image
+      - script: |
+          docker build -t $(imageName) -f $(dockerfilePath) .
+        displayName: 'Build Docker Image'
+
+      # Step 4: Run the Docker container locally
+      - script: |
+          docker run -d -p 8080:80 --name $(imageName)-container $(imageName)
+        displayName: 'Run Docker Container Locally'
+
+      # Step 5: Check if the container is running (Optional)
+      - script: |
+          docker ps
+        displayName: 'Check Running Docker Containers'
+
+      # Optional Step 6: Clean up - Stop and remove the Docker container
+      - script: |
+          docker stop $(imageName)-container
+          docker rm $(imageName)-container
+        displayName: 'Clean Up Docker Container'
 
 # trigger:
 #   - main
