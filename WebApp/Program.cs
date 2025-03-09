@@ -13,8 +13,9 @@ public class Program
         builder.Services.AddSingleton(new UserRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
 
         // Security Misconfiguration & Hardcoded credentials
-        builder.Services.AddSingleton(new BookRepository("Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore"));
-        builder.Services.AddSingleton(new UserRepository("Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore"));
+        string connectionString = "Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore";
+        builder.Services.AddSingleton(new BookRepository(connectionString));
+        builder.Services.AddSingleton(new UserRepository(connectionString));
 
         builder.Services.AddControllersWithViews();
 
