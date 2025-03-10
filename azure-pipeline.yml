@@ -108,7 +108,7 @@ stages:
 # DAST (Dynamic Application Security Testing with OWASP ZAP)
 - stage: DAST_Scan
   displayName: "Dynamic Security Testing with OWASP ZAP"
-  dependsOn: BuildAndAnalyze
+  dependsOn: Deploy
   jobs:
       - job: DAST_Scan
         displayName: "Run OWASP ZAP Scan"
