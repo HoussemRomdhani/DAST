@@ -12,7 +12,7 @@ variables:
   sonarToken: "squ_c86efcc0a2b60f400dbb66be02a5ec6a7053f783"
   imageName: 'web-app'
   tag: 'latest'
-  webAppUrl: 'http://localhost:5033'
+  webAppUrl: 'http://host.docker.internal:5033'
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
 
 stages:
