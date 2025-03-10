@@ -90,16 +90,21 @@ stages:
         docker build -t $(imageName):$(tag) -f WebApp/Dockerfile WebApp/
       displayName: 'Build Docker Image'
 
-    - script: |
-        echo "Stopping and removing existing container..."
-        if docker ps -q --filter "name=$(imageName)"; then
-          docker stop $(imageName)
-          docker rm $(imageName)
-        else
-          echo "No container to stop"
-        fi
+    - task: PowerShell@2
       displayName: 'Remove Existing Container'
-      shell: pwsh
+      inputs:
+         targetType: 'inline'
+         script: |
+            echo "Stopping and removing existing container..."
+            $container = docker ps -q --filter "name=$(imageName)"
+            if ($container) {
+                Write-Host "Stopping and removing container..."
+                docker stop $(imageName)
+                docker rm $(imageName)
+            } else {
+                Write-Host "No container to stop."
+            }
+      
 
     - script: |
         echo "Running Docker container..."
