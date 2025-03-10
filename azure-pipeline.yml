@@ -92,8 +92,7 @@ stages:
 
     - script: |
         echo "Stopping and removing existing container..."
-        docker stop $(imageName) || true
-        docker rm $(imageName) || true
+        docker ps -q --filter "name=$(imageName)" | grep -q . && docker stop $(imageName) && docker rm $(imageName) || echo "No container to stop"
       displayName: 'Remove Existing Container'
 
     - script: |
