@@ -12,6 +12,7 @@ variables:
   sonarToken: "squ_c86efcc0a2b60f400dbb66be02a5ec6a7053f783"
   imageName: 'web-app'
   webAppUrl: 'http://localhost:32769'
+  AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
 
 stages:
 - stage: BuildAndAnalyze
