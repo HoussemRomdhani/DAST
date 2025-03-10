@@ -87,7 +87,7 @@ stages:
     steps:
     - script: |
         echo "Building Docker image..."
-        docker build -t $(imageName):$(tag) .
+        docker build -t $(imageName):$(tag) -f WebApp/Dockerfile WebApp/
       displayName: 'Build Docker Image'
 
     - script: |
@@ -105,7 +105,7 @@ stages:
         echo "Listing running containers..."
         docker ps
       displayName: 'Verify Running Container'
-# DAST (Dynamic Application Security Testing with OWASP ZAP)
+
 - stage: DAST_Scan
   displayName: "Dynamic Security Testing with OWASP ZAP"
   dependsOn: Deploy
