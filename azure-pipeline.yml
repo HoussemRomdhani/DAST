@@ -9,7 +9,7 @@ variables:
   sonarProjectKey: 'web-app'
   sonarQubeServiceConnection: 'sonar'
   sonarHostUrl: 'http://host.docker.internal:9000'
-  sonarToken: "squ_8a6696479920b35f6397d0ca702853614b7e6ad3"
+  sonarToken: "squ_c86efcc0a2b60f400dbb66be02a5ec6a7053f783"
   imageName: 'web-app'
   webAppUrl: 'http://localhost:32769'
 
