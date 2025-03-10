@@ -99,6 +99,7 @@ stages:
           echo "No container to stop"
         fi
       displayName: 'Remove Existing Container'
+      shell: pwsh
 
     - script: |
         echo "Running Docker container..."
