@@ -97,7 +97,7 @@ stages:
          script: |
             echo "Stopping and removing existing container..."
             $container = docker ps -q --filter "name=$(imageName)"
-            if ($container) {
+            if (-not [string]::IsNullOrEmpty($container)) {
                 Write-Host "Stopping and removing container..."
                 docker stop $(imageName)
                 docker rm $(imageName)
