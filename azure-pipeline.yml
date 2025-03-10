@@ -12,7 +12,7 @@ variables:
   sonarToken: "squ_c86efcc0a2b60f400dbb66be02a5ec6a7053f783"
   imageName: 'web-app'
   tag: 'latest'
-  webAppUrl: 'http://localhost:8080'
+  webAppUrl: 'http://localhost:5033'
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
 
 stages:
@@ -108,7 +108,7 @@ stages:
 
     - script: |
         echo "Running Docker container..."
-        docker run -d -p 8080:8080 --name $(imageName) $(imageName):$(tag)
+        docker run -d -p 5033:8080 --name $(imageName) $(imageName):$(tag)
       displayName: 'Run Docker Container'
 
     - script: |
