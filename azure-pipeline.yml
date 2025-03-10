@@ -116,6 +116,7 @@ stages:
         docker ps
       displayName: 'Verify Running Container'
 
+
 - stage: DAST_Scan
   displayName: "Dynamic Security Testing with OWASP ZAP"
   dependsOn: Deploy
@@ -124,27 +125,72 @@ stages:
         displayName: "Run OWASP ZAP Scan"
         steps:
           - task: PowerShell@2
-            displayName: "Start OWASP ZAP in Daemon Mode"
+            displayName: "Run OWASP ZAP Scan"
             inputs:
-              targetType: "inline"
+              targetType: 'inline'
               script: |
-                 $container = docker ps -q --filter "ancestor=ghcr.io/zaproxy/zaproxy:stable"
+                 Write-Host "Starting OWASP ZAP Scan on $(webAppUrl)..."
+                 docker  run  --mount  type=bind,source="/C/tmp/zap",target=/zap/wrk zaproxy/zap-stable zap-baseline.py  -I -t $(webAppUrl) -r  zap_report.html -J zap_report.json -w zap_report.md 
+                 Write-Host "OWASP ZAP scan completed."
+                 Write-Host " Build.SourcesDirectory est: $(Build.SourcesDirectory)"
+                 Write-Host " Pipeline.Workspace est: $(Pipeline.Workspace)"
+            
+          - task: PublishBuildArtifacts@1
+            displayName: "Publish OWASP ZAP Report"
+            inputs:
+              pathToPublish: 'C:/tmp/zap/zap_report.html'
+              artifactName: 'OWASP_ZAP_Report'
 
-                 if (-not [string]::IsNullOrEmpty($container)) {
-                    Write-Host "ZAP container is already running. Skipping startup."
-                 } else {
-                   Write-Host "Starting new ZAP container..."
-                   docker run -u root -d --rm -p 8080:8080 -v "$(Build.SourcesDirectory):/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8080
-                 }
           - task: PowerShell@2
-            displayName: "Run ZAP Baseline Scan"
+            displayName: "Check OWASP ZAP Results"
             inputs:
-              targetType: "inline"
-              script: |
-                docker run --rm -v "$(Build.SourcesDirectory):/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t $(webAppUrl) -r zap_report.html
+              targetType: 'inline'
+              script: | 
+                  $reportFileContent = get-content C:/tmp/zap/zap_report.md
+                  $high_score= $reportFileContent | select-string -pattern "^\|\sHigh" | %{$_.Line.Split("\|")[2]}
+                  Write-Host "******* (DAST Analysis) HIGH score= $high_score"
+  
+                  if ($high_score.trim() -ne "0") {
+                      Write-Host "(DAST Analysis) High Security vulnerabilities found!  HIGH score= $high_score"
+                      exit 1
+                  } 
+                  $medium_score= $reportFileContent | select-string -pattern "^\|\sMedium" | %{$_.Line.Split("\|")[2]}
+                  Write-Host "******* (DAST Analysis) Medium score= $medium_score"
+                  if ("$medium_score".trim() -ne "0") {
+                      Write-Host "(DAST Analysis) Medium Security vulnerabilities found!  MEDIUM score= $medium_score"
+                      exit 1
+                  } 
+                  Write-Host "(DAST Analysis) No critical vulnerabilities found."
 
-          - task: PublishPipelineArtifact@1
-            displayName: "Publish ZAP Scan Report"
-            inputs:
-              targetPath: "zap_report.html"
-              artifact: "ZAPScanReport"
+# - stage: DAST_Scan
+#   displayName: "Dynamic Security Testing with OWASP ZAP"
+#   dependsOn: Deploy
+#   jobs:
+#       - job: DAST_Scan
+#         displayName: "Run OWASP ZAP Scan"
+#         steps:
+#           - task: PowerShell@2
+#             displayName: "Start OWASP ZAP in Daemon Mode"
+#             inputs:
+#               targetType: "inline"
+#               script: |
+#                  $container = docker ps -q --filter "ancestor=ghcr.io/zaproxy/zaproxy:stable"
+
+#                  if (-not [string]::IsNullOrEmpty($container)) {
+#                     Write-Host "ZAP container is already running. Skipping startup."
+#                  } else {
+#                    Write-Host "Starting new ZAP container..."
+#                    docker run -u root -d --rm -p 8080:8080 -v "$(Build.SourcesDirectory):/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap.sh -daemon -host 0.0.0.0 -port 8080
+#                  }
+#           - task: PowerShell@2
+#             displayName: "Run ZAP Baseline Scan"
+#             inputs:
+#               targetType: "inline"
+#               script: |
+#                 docker run --rm -v "$(Build.SourcesDirectory):/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t $(webAppUrl) -r zap_report.html
+
+#           - task: PublishPipelineArtifact@1
+#             displayName: "Publish ZAP Scan Report"
+#             inputs:
+#               targetPath: "zap_report.html"
+#               artifact: "ZAPScanReport"
