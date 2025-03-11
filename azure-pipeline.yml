@@ -14,6 +14,8 @@ variables:
   tag: 'latest'
   webAppUrl: 'http://host.docker.internal:5033'
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
+  databaseName: 'Bookstore'
+  databaseNamePassword: 'YourStrongPassword123'
 
 stages:
 - stage: BuildAndAnalyze
@@ -82,6 +84,44 @@ stages:
   displayName: 'Build and Run Docker Container'
   dependsOn: BuildAndAnalyze
   jobs:
+  - job: SetupSQL
+    displayName: 'Run SQL Server in Docker and Initialize Database'
+    steps:
+    - task: PowerShell@2
+      displayName: 'Run SQL Server in Docker'
+      inputs:
+         targetType: 'inline'
+         script: |
+            $container = docker ps -q --filter "name=sqlserver"
+            if (-not [string]::IsNullOrEmpty($container)) {
+                Write-Host "No container to create."
+            } else {
+                docker info
+                docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=$(databaseNamePassword)" -p 1433:1433 --name sqlserver -d mcr.microsoft.com/mssql/server:latest
+                sleep 15
+            }
+    
+    - task: PowerShell@2
+      displayName: 'Create Database'
+      inputs:
+         targetType: 'inline'
+         script: |
+             docker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $(databaseNamePassword) -Q "CREATE DATABASE $(databaseName);"
+   
+    - task: PowerShell@2
+      displayName: 'Copy SQL Script to Container'
+      inputs:
+         targetType: 'inline'
+         script: |
+             docker cp $(Build.SourcesDirectory)/init_database.sql sqlserver:/init_database.sql
+
+    - task: PowerShell@2
+      displayName: 'Initialize Database'
+      inputs:
+         targetType: 'inline'
+         script: |
+             ddocker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $(databaseNamePassword) -d $(databaseName) -i ./init_database.sql
+
   - job: Build
     displayName: 'Build and Run'
     steps:
@@ -89,21 +129,6 @@ stages:
         echo "Building Docker image..."
         docker build -t $(imageName):$(tag) -f WebApp/Dockerfile WebApp/
       displayName: 'Build Docker Image'
-
-    - task: PowerShell@2
-      displayName: 'Database setup'
-      inputs:
-         targetType: 'inline'
-         script: |
-            echo "Stopping and removing existing container..."
-            $container = docker ps -q --filter "name=sqlserver"
-            if (-not [string]::IsNullOrEmpty($container)) {
-                Write-Host "No container to create."
-            } else {
-                docker info
-                docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=YourStrongPassword123" -p 1433:1433 --name sqlserver -d mcr.microsoft.com/mssql/server:latest
-                sleep 10
-            }
 
     - task: PowerShell@2
       displayName: 'Remove Existing Container'
@@ -130,7 +155,6 @@ stages:
         echo "Listing running containers..."
         docker ps
       displayName: 'Verify Running Container'
-
 
 - stage: DAST_Scan
   displayName: "Dynamic Security Testing with OWASP ZAP"
