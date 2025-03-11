@@ -91,6 +91,21 @@ stages:
       displayName: 'Build Docker Image'
 
     - task: PowerShell@2
+      displayName: 'Database setup'
+      inputs:
+         targetType: 'inline'
+         script: |
+            echo "Stopping and removing existing container..."
+            $container = docker ps -q --filter "name=sqlserver"
+            if (-not [string]::IsNullOrEmpty($container)) {
+                Write-Host "No container to create."
+            } else {
+                docker info
+                docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=YourStrongPassword123" -p 1433:1433 --name sqlserver -d mcr.microsoft.com/mssql/server:latest
+                sleep 10
+            }
+
+    - task: PowerShell@2
       displayName: 'Remove Existing Container'
       inputs:
          targetType: 'inline'
