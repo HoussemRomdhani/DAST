@@ -16,6 +16,7 @@ variables:
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
   databaseName: 'Bookstore'
   databaseNamePassword: 'YourStrongPassword123'
+  connectionString: 'Server=sqlserver,1433;Database=Bookstore;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;'
 
 stages:
 - stage: BuildAndAnalyze
@@ -106,6 +107,11 @@ stages:
       inputs:
          targetType: 'inline'
          script: |
+             docker exec -it sqlserver /bin/bash
+             apt-get update && apt-get install -y curl
+             curl -sSL https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
+             curl -sSL https://packages.microsoft.com/config/ubuntu/20.04/prod.list > /etc/apt/sources.list.d/mssql-release.list
+             apt-get update && ACCEPT_EULA=Y apt-get install -y mssql-tools unixodbc-dev
              docker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $(databaseNamePassword) -Q "CREATE DATABASE $(databaseName);"
    
     - task: PowerShell@2
@@ -148,7 +154,7 @@ stages:
 
     - script: |
         echo "Running Docker container..."
-        docker run -d -p 5033:8080 --name $(imageName) $(imageName):$(tag)
+        docker run -d -p 5033:8080 -e ConnectionStrings__DefaultConnection="$(connectionString)"  --name $(imageName) $(imageName):$(tag)
       displayName: 'Run Docker Container'
 
     - script: |
