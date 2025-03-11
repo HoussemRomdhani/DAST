@@ -1,4 +1,5 @@
 ﻿using WebApp.Repositories;
+using WebApp.Services;
 
 namespace WebApp;
 
@@ -11,11 +12,12 @@ public class Program
         // Fix : Use environment variables or secret management tools
         builder.Services.AddSingleton(new BookRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
         builder.Services.AddSingleton(new UserRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
+        builder.Services.AddSingleton<BookService>();
 
         // Security Misconfiguration & Hardcoded credentials
-        string connectionString = "Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore";
-        builder.Services.AddSingleton(new BookRepository(connectionString));
-        builder.Services.AddSingleton(new UserRepository(connectionString));
+        //string connectionString = "Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore";
+        //builder.Services.AddSingleton(new BookRepository(connectionString));
+        //builder.Services.AddSingleton(new UserRepository(connectionString));
 
         builder.Services.AddControllersWithViews();
 
