@@ -16,7 +16,7 @@ variables:
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
   databaseName: 'Bookstore'
   databaseNamePassword: 'YourStrongPassword123'
-  connectionString: 'Server=localhost,1435;Database=Bookstore;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;'
+  connectionString: 'Server=host.docker.internal,1435;Database=Bookstore;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;'
 
 stages:
 - stage: BuildAndAnalyze
