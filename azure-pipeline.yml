@@ -16,7 +16,7 @@ variables:
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
   databaseName: 'Bookstore'
   databaseNamePassword: 'YourStrongPassword123'
-  connectionString: 'Server=sqlserver,1433;Database=Bookstore;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;'
+  connectionString: 'Server=sqlserver,1435;Database=Bookstore;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;'
 
 stages:
 - stage: BuildAndAnalyze
@@ -98,7 +98,7 @@ stages:
                 Write-Host "No container to create."
             } else {
                 docker info
-                docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=$(databaseNamePassword)" -p 1433:1433 --name sqlserver -d mcr.microsoft.com/mssql/server:latest
+                docker run -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=$(databaseNamePassword)" -p 1435:1433 --name sqlserver -d mcr.microsoft.com/mssql/server:latest
                 sleep 15
             }
     
@@ -107,11 +107,6 @@ stages:
       inputs:
          targetType: 'inline'
          script: |
-             docker exec -it sqlserver /bin/bash
-             apt-get update && apt-get install -y curl
-             curl -sSL https://packages.microsoft.com/keys/microsoft.asc | apt-key add -
-             curl -sSL https://packages.microsoft.com/config/ubuntu/20.04/prod.list > /etc/apt/sources.list.d/mssql-release.list
-             apt-get update && ACCEPT_EULA=Y apt-get install -y mssql-tools unixodbc-dev
              docker exec -i sqlserver /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $(databaseNamePassword) -Q "CREATE DATABASE $(databaseName);"
    
     - task: PowerShell@2
