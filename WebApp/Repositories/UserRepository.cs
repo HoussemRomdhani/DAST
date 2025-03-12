@@ -5,63 +5,155 @@ namespace WebApp.Repositories;
 
 public class UserRepository
 {
-    private readonly string connectionString;
+    private readonly string _connectionString;
+
     public UserRepository(string connectionString)
     {
-        this.connectionString = connectionString;
+        _connectionString = connectionString;
     }
-    public User? GetUser(int userId)
+
+    public User? GetUserById(int id)
     {
-        User? user = null;
-
-        using (SqlConnection conn = new(connectionString))
+        using (var conn = new SqlConnection(_connectionString))
         {
-            
-            string query = @"
-                SELECT u.Id, u.Username, u.FirstName, u.LastName, u.Email, 
-                       a.Street, a.City, a.State, a.PostalCode, a.Country
-                FROM Users u
-                LEFT JOIN Addresses a ON u.Id = a.UserId
-                WHERE u.Id = @UserId";
+            var query = "SELECT Id, Username, PasswordHash FROM Users WHERE Id = @Id";
+            var cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@Id", id);
 
-            using (SqlCommand cmd = new(query, conn))
+            conn.Open();
+            using (var reader = cmd.ExecuteReader())
             {
-                conn.Open();
-                cmd.Parameters.AddWithValue("@UserId", userId);
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                if (reader.Read())
                 {
-                    if (reader.Read())
+                    return new User
                     {
-                        user = new User
-                        {
-                            Id = reader.GetInt32(0),
-                            Username = reader.GetString(1),
-                            FirstName = reader.GetString(2),
-                            LastName = reader.GetString(3),
-                            Email = reader.GetString(4),
-                            Address = reader.IsDBNull(5) ? null : new Address
-                            {
-                                Street = reader.GetString(5),
-                                City = reader.GetString(6),
-                                State = reader.GetString(7),
-                                PostalCode = reader.GetString(8),
-                                Country = reader.GetString(9)
-                            }
-                        };
-                    }
+                        Id = reader.GetInt32(0),
+                        Username = reader.GetString(1),
+                        PasswordHash = reader.GetString(2)
+                    };
                 }
             }
         }
-
-        return user;
+        return null;
     }
 
-    public void CreateUser(User user)
+    public User? GetUserByUserame(string username)
     {
+        using (var conn = new SqlConnection(_connectionString))
+        {
+            var query = "SELECT Id, Username, PasswordHash FROM Users WHERE Username = @Username";
+            var cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@Username", username);
+
+            conn.Open();
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    return new User
+                    {
+                        Id = reader.GetInt32(0),
+                        Username = reader.GetString(1),
+                        PasswordHash = reader.GetString(2)
+                    };
+                }
+            }
+        }
+        return null; 
     }
 
-    internal User? GetUser(string email, string password)
+    public bool AddUser(User user)
     {
-        throw new NotImplementedException();
+        using (var conn = new SqlConnection(_connectionString))
+        {
+            var query = "INSERT INTO Users (Username, PasswordHash) VALUES (@Username, @PasswordHash)";
+            var cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@Username", user.Username);
+            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+
+            conn.Open();
+            return cmd.ExecuteNonQuery() > 0;
+        }
     }
+
+    public User? GetUserByUsername(string username)
+    {
+        using (var conn = new SqlConnection(_connectionString))
+        {
+            var query = "SELECT Id, Username, PasswordHash FROM Users WHERE Username = @Username";
+            var cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@UserName", username);
+
+            conn.Open();
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    return new User
+                    {
+                        Id = reader.GetInt32(0),
+                        Username = reader.GetString(1),
+                        PasswordHash = reader.GetString(2)
+                    };
+                }
+            }
+        }
+        return null; 
+    }
+
+    public List<User> GetAllUsers()
+    {
+        var users = new List<User>();
+
+        using (var conn = new SqlConnection(_connectionString))
+        {
+            var query = "SELECT * FROM Users";
+            var cmd = new SqlCommand(query, conn);
+
+            conn.Open();
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    users.Add(new User
+                    {
+                        Id = reader.GetInt32(0),
+                        Username = reader.GetString(1),
+                        PasswordHash = reader.GetString(2)
+                    });
+                }
+            }
+        }
+        return users;
+    }
+
+    public bool UpdateUser(User user)
+    {
+        using (var conn = new SqlConnection(_connectionString))
+        {
+            var query = "UPDATE Users SET Username = @Username, PasswordHash = @PasswordHash WHERE Id = @Id";
+            var cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@Username", user.Username);
+            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+            cmd.Parameters.AddWithValue("@Id", user.Id);
+
+            conn.Open();
+            return cmd.ExecuteNonQuery() > 0; // Returns true if updated successfully
+        }
+    }
+
+    public bool DeleteUser(int id)
+    {
+        using (var conn = new SqlConnection(_connectionString))
+        {
+            var query = "DELETE FROM Users WHERE Id = @Id";
+            var cmd = new SqlCommand(query, conn);
+            cmd.Parameters.AddWithValue("@Id", id);
+
+            conn.Open();
+            return cmd.ExecuteNonQuery() > 0; // Returns true if deleted successfully
+        }
+    }
+
+   
 }

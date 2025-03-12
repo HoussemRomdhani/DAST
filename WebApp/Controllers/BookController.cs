@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebApp.Models;
 using WebApp.Services;
 
 namespace WebApp.Controllers;
 
+[Authorize]
 public class BookController : Controller
 {
     private readonly BookService bookService;

@@ -1,4 +1,5 @@
-﻿using WebApp.Repositories;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using WebApp.Repositories;
 using WebApp.Services;
 
 namespace WebApp;
@@ -10,14 +11,24 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
 
         // Fix : Use environment variables or secret management tools
-        builder.Services.AddSingleton(new BookRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
-        builder.Services.AddSingleton(new UserRepository(builder.Configuration.GetConnectionString("DefaultConnection")!));
+
+        string connectionstring = builder.Configuration.GetConnectionString("DefaultConnection")!;
+
+        builder.Services.AddSingleton(new RoleRepository(connectionstring));
+        builder.Services.AddSingleton(new UserRepository(connectionstring));
+
+        builder.Services.AddSingleton(new BookRepository(connectionstring));
+
+        builder.Services.AddSingleton<UserService>();
         builder.Services.AddSingleton<BookService>();
 
-        // Security Misconfiguration & Hardcoded credentials
-        //string connectionString = "Host=localhost;Port=5432;Username=postgres;Password=admin;Database=bookStore";
-        //builder.Services.AddSingleton(new BookRepository(connectionString));
-        //builder.Services.AddSingleton(new UserRepository(connectionString));
+        builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+        .AddCookie(options =>
+        {
+            options.LoginPath = "/Auth/Login";
+            options.LogoutPath = "/Auth/Logout";
+            options.AccessDeniedPath = "/Auth/AccessDenied";
+        });
 
         builder.Services.AddControllersWithViews();
 
@@ -30,14 +41,24 @@ public class Program
         }
         app.UseRouting();
 
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapStaticAssets();
+
+        app.UseRouting();
+
+
         app.MapControllerRoute(
             name: "default",
             pattern: "{controller=Home}/{action=Index}/{id?}")
             .WithStaticAssets();
 
+        using (var scope = app.Services.CreateScope())
+        {
+            var initializer = scope.ServiceProvider.GetRequiredService<UserService>();
+              initializer.RegisterAdmin("admin", "admin"); 
+        }
         app.Run();
     }
 }

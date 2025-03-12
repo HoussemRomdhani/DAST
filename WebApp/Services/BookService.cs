@@ -1,39 +1,40 @@
 ﻿using WebApp.Models;
 using WebApp.Repositories;
 
-namespace WebApp.Services
+namespace WebApp.Services;
+
+
+public class BookService
 {
-    public class BookService
+    private readonly BookRepository repository;
+    public BookService(BookRepository repository)
     {
-        private readonly BookRepository repository;
-        public BookService(BookRepository repository)
-        {
-            this.repository = repository;
-        }
-       
-        public IEnumerable<Book> GetAll()
-        {
-            return repository.GetAll();
-        }
+        this.repository = repository;
+    }
 
-        public Book? GetById(int id)
-        {
-            return  repository.GetById(id);
-        }
+    public IEnumerable<Book> GetAll()
+    {
+        return repository.GetAll();
+    }
 
-        public void Add(Book book)
-        {
-            repository.Add(book);
-        }
+    public Book? GetById(int id)
+    {
+        return repository.GetById(id);
+    }
 
-        public void Update(int id, Book book)
-        {
-             repository.Update(book);
-        }
+    public void Add(Book book)
+    {
+        repository.Add(book);
+    }
 
-        public void Delete(int id)
-        {
-            repository.Delete(id);
-        }
+    public void Update(int id, Book book)
+    {
+        repository.Update(book);
+    }
+
+    public void Delete(int id)
+    {
+        repository.Delete(id);
     }
 }
+
