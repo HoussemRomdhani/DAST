@@ -1,10 +1,7 @@
-﻿@model IEnumerable<WebApp.Models.Book>
+﻿@using WebApp.Constants
+@model IEnumerable<WebApp.ViewModels.BookViewModel>
 
-@{
-    ViewData["Title"] = "Index";
-}
-
-<h1>Index</h1>
+<h1>Books</h1>
 
 <p>
     <a asp-action="Create">Create New</a>
@@ -19,7 +16,7 @@
                 @Html.DisplayNameFor(model => model.Author)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Genre)
+                @Html.DisplayNameFor(model => model.Quantity)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Year)
@@ -38,15 +35,21 @@
                     @Html.DisplayFor(modelItem => item.Author)
                 </td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.Genre)
+                    @Html.DisplayFor(modelItem => item.Quantity)
                 </td>
                 <td>
                     @Html.DisplayFor(modelItem => item.Year)
                 </td>
                 <td>
-                    @Html.ActionLink("Edit", "Edit", new { id = item.Id }) |
-                    @Html.ActionLink("Details", "Details", new { id = item.Id }) |
-                    @Html.ActionLink("Delete", "Delete", new { id = item.Id })
+                    @Html.ActionLink("Details", "Details", new { id = @item.Id }, new { @class = "btn btn-primary btn-sm", style = "margin-right:5px" })
+                    @if (User.IsInRole(Roles.Author))
+                    {
+                        @Html.ActionLink("Delete", "Delete", new { id = @item.Id }, new { @class = "btn btn-danger btn-sm", style = "margin-right:5px" })
+                    }
+                    @if (item.CanPurchase && User.IsInRole(Roles.User))
+                    {
+                        @Html.ActionLink("Purchase", "Purchase", new { id = @item.Id }, new { @class = "btn btn-warning btn-sm", style = "margin-right:5px" })
+                    }
                 </td>
             </tr>
         }

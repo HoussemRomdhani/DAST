@@ -27,6 +27,19 @@ public class RoleRepository
         }
     }
 
+    public bool AddRole(string role)
+    {
+        using (var conn = new SqlConnection(connectionString))
+        {
+            var query = "INSERT INTO Roles (RoleName) VALUES (@RoleName)";
+            using (var cmd = new SqlCommand(query, conn))
+            {
+                cmd.Parameters.AddWithValue("@RoleName", role);
+                conn.Open();
+                return cmd.ExecuteNonQuery() > 0;
+            }
+        }
+    }
 
     public bool UnassignRoleToUser(int userId, int roleId)
     {

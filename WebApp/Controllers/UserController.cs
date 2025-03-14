@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebApp.Constants;
-using WebApp.Models;
 using WebApp.Services;
 using WebApp.ViewModels;
 
@@ -9,9 +8,12 @@ using WebApp.ViewModels;
 public class UserController : Controller
 {
 	private readonly UserService userService;
-	public UserController(UserService userService)
+	private readonly RoleService roleService;
+
+	public UserController(UserService userService, RoleService roleService)
 	{
 		this.userService = userService;
+		this.roleService = roleService;
 	}
 
 	public IActionResult Index()
@@ -20,13 +22,13 @@ public class UserController : Controller
 
 		var users = userService.GetAllUsers().Where(user => !user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase)).ToList();
 
-		var allRoles = userService.GetRoles();
+		var allRoles = roleService.GetRoles();
 
 		foreach (var user in users)
 		{
-			IList<Role> userRoles = userService.GetRolesByUserId(user.Id);
+			var userRoles = userService.GetRolesByUserId(user.Id);
 
-			string roles = string.Join(",", userRoles.Select(role => role.RoleName).ToList());
+			var roles = string.Join(",", userRoles.Select(role => role.RoleName).ToList());
 
 			vm.Add(new UserWithRolesViewModel
 			{
@@ -107,4 +109,6 @@ public class UserController : Controller
         }
 		return RedirectToAction(nameof(Index));
 	}
+
+  
 }

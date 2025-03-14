@@ -7,7 +7,9 @@ namespace WebApp.Services;
 public class UserService
 {
     private readonly UserRepository userRepository;
+
     private readonly RoleRepository roleRepository;
+
     public UserService(UserRepository userRepository, RoleRepository roleRepository)
     {
         this.userRepository = userRepository;
@@ -18,6 +20,7 @@ public class UserService
     {
         return userRepository.GetAllUsers();
     }
+  
     public User? GetUserById(int id)
     {
         return userRepository.GetUserById(id);
@@ -35,7 +38,7 @@ public class UserService
         return user != null && BCrypt.Net.BCrypt.Verify(password, user.PasswordHash);
     }
 
-    public bool RegisterUser(string username, string password)
+    public bool RegisterUser(string username, string password, string firstName, string lastName)
     {
         var existingUser = userRepository.GetUserByUsername(username);
      
@@ -45,15 +48,23 @@ public class UserService
         }
 
         string hashedPassword = BCrypt.Net.BCrypt.HashPassword(password);
+
+        User? user = new()
+        {
+            Username = username,
+            FirstName = firstName,
+            LastName = lastName,
+            PasswordHash = hashedPassword
+        };
        
-        bool success =  userRepository.AddUser(new User { Username = username, PasswordHash = hashedPassword });
+        bool success =  userRepository.AddUser(user);
 
         if (!success)
         {
             return false;
         }
 
-         var user = userRepository.GetUserByUsername(username);
+         user = userRepository.GetUserByUsername(username);
 
         if (user == null)
         {
@@ -81,7 +92,7 @@ public class UserService
 
         string hashedPassword = BCrypt.Net.BCrypt.HashPassword(password);
 
-        bool success = userRepository.AddUser(new User { Username = username, PasswordHash = hashedPassword });
+        bool success = userRepository.AddUser(new User { Username = username, FirstName = username, LastName = username, PasswordHash = hashedPassword });
 
         if (!success)
         {
@@ -132,12 +143,10 @@ public class UserService
     {
         return roleRepository.UnassignRoleToUser(userId, roleId);
     }
-
-    public List<Role> GetRoles()
+  
+    public bool UpdateUser(User user)
     {
-        return roleRepository.GetRoles();
+        return userRepository.UpdateUser(user);
     }
-
-    
 }
 

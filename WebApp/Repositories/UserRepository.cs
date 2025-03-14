@@ -16,7 +16,7 @@ public class UserRepository
     {
         using (var conn = new SqlConnection(_connectionString))
         {
-            var query = "SELECT Id, Username, PasswordHash FROM Users WHERE Id = @Id";
+            var query = "SELECT Id, Username, PasswordHash, FirstName, LastName FROM Users WHERE Id = @Id";
             var cmd = new SqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@Id", id);
 
@@ -29,7 +29,9 @@ public class UserRepository
                     {
                         Id = reader.GetInt32(0),
                         Username = reader.GetString(1),
-                        PasswordHash = reader.GetString(2)
+                        PasswordHash = reader.GetString(2),
+                        FirstName = reader.GetString(3),
+                        LastName = reader.GetString(4)
                     };
                 }
             }
@@ -41,7 +43,7 @@ public class UserRepository
     {
         using (var conn = new SqlConnection(_connectionString))
         {
-            var query = "SELECT Id, Username, PasswordHash FROM Users WHERE Username = @Username";
+            var query = "SELECT Id, Username, PasswordHash, FirstName, LastName FROM Users WHERE Username = @Username";
             var cmd = new SqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@Username", username);
 
@@ -54,7 +56,9 @@ public class UserRepository
                     {
                         Id = reader.GetInt32(0),
                         Username = reader.GetString(1),
-                        PasswordHash = reader.GetString(2)
+                        PasswordHash = reader.GetString(2),
+                        FirstName = reader.GetString(3),
+                        LastName = reader.GetString(4)
                     };
                 }
             }
@@ -66,9 +70,11 @@ public class UserRepository
     {
         using (var conn = new SqlConnection(_connectionString))
         {
-            var query = "INSERT INTO Users (Username, PasswordHash) VALUES (@Username, @PasswordHash)";
+            var query = "INSERT INTO Users (Username, FirstName, LastName, PasswordHash) VALUES (@Username, @FirstName, @LastName, @PasswordHash)";
             var cmd = new SqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@Username", user.Username);
+            cmd.Parameters.AddWithValue("@FirstName", user.FirstName); 
+            cmd.Parameters.AddWithValue("@LastName", user.LastName);
             cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
 
             conn.Open();
@@ -80,7 +86,7 @@ public class UserRepository
     {
         using (var conn = new SqlConnection(_connectionString))
         {
-            var query = "SELECT Id, Username, PasswordHash FROM Users WHERE Username = @Username";
+            var query = "SELECT Id, Username, PasswordHash, FirstName, LastName FROM Users WHERE Username = @Username";
             var cmd = new SqlCommand(query, conn);
             cmd.Parameters.AddWithValue("@UserName", username);
 
@@ -93,7 +99,9 @@ public class UserRepository
                     {
                         Id = reader.GetInt32(0),
                         Username = reader.GetString(1),
-                        PasswordHash = reader.GetString(2)
+                        PasswordHash = reader.GetString(2),
+                        FirstName = reader.GetString(3),
+                        LastName = reader.GetString(4)
                     };
                 }
             }
@@ -107,7 +115,7 @@ public class UserRepository
 
         using (var conn = new SqlConnection(_connectionString))
         {
-            var query = "SELECT * FROM Users";
+            var query = "SELECT Id, Username, PasswordHash, FirstName, LastName FROM Users";
             var cmd = new SqlCommand(query, conn);
 
             conn.Open();
@@ -119,7 +127,9 @@ public class UserRepository
                     {
                         Id = reader.GetInt32(0),
                         Username = reader.GetString(1),
-                        PasswordHash = reader.GetString(2)
+                        PasswordHash = reader.GetString(2),
+                        FirstName = reader.GetString(3),
+                        LastName = reader.GetString(4)
                     });
                 }
             }
@@ -131,29 +141,14 @@ public class UserRepository
     {
         using (var conn = new SqlConnection(_connectionString))
         {
-            var query = "UPDATE Users SET Username = @Username, PasswordHash = @PasswordHash WHERE Id = @Id";
+            var query = "UPDATE Users SET FirstName = @FirstName, LastName = @LastName WHERE Id = @Id";
             var cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@Username", user.Username);
-            cmd.Parameters.AddWithValue("@PasswordHash", user.PasswordHash);
+            cmd.Parameters.AddWithValue("@FirstName", user.FirstName);
+            cmd.Parameters.AddWithValue("@LastName", user.LastName);
             cmd.Parameters.AddWithValue("@Id", user.Id);
 
             conn.Open();
-            return cmd.ExecuteNonQuery() > 0; // Returns true if updated successfully
+            return cmd.ExecuteNonQuery() > 0; 
         }
     }
-
-    public bool DeleteUser(int id)
-    {
-        using (var conn = new SqlConnection(_connectionString))
-        {
-            var query = "DELETE FROM Users WHERE Id = @Id";
-            var cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@Id", id);
-
-            conn.Open();
-            return cmd.ExecuteNonQuery() > 0; // Returns true if deleted successfully
-        }
-    }
-
-   
 }

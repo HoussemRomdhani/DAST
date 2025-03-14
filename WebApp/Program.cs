@@ -1,4 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using WebApp.Authorization;
+using WebApp.Constants;
+using WebApp.Logging;
 using WebApp.Repositories;
 using WebApp.Services;
 
@@ -10,7 +14,9 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        // Fix : Use environment variables or secret management tools
+        builder.Logging.ClearProviders(); 
+        builder.Logging.AddConsole();
+        builder.Logging.AddDebug();
 
         string connectionstring = builder.Configuration.GetConnectionString("DefaultConnection")!;
 
@@ -18,9 +24,12 @@ public class Program
         builder.Services.AddSingleton(new UserRepository(connectionstring));
 
         builder.Services.AddSingleton(new BookRepository(connectionstring));
-
+        builder.Services.AddSingleton<RoleService>();
         builder.Services.AddSingleton<UserService>();
         builder.Services.AddSingleton<BookService>();
+
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddScoped<IAuthorizationHandler, MustOwnBookHandler>();
 
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
         .AddCookie(options =>
@@ -28,6 +37,16 @@ public class Program
             options.LoginPath = "/Auth/Login";
             options.LogoutPath = "/Auth/Logout";
             options.AccessDeniedPath = "/Auth/AccessDenied";
+        });
+
+        builder.Services.AddAuthorization(authorizationOptions =>
+        {
+            authorizationOptions.AddPolicy("MustOwnBook", policyBuilder =>
+                {
+                    policyBuilder.RequireAuthenticatedUser();
+                    policyBuilder.AddRequirements(new MustOwnBookRequirement());
+
+                });
         });
 
         builder.Services.AddControllersWithViews();
@@ -39,6 +58,8 @@ public class Program
         {
             app.UseExceptionHandler("/Home/Error");
         }
+
+        app.UseMiddleware<RequestLoggingMiddleware>();
         app.UseRouting();
 
         app.UseAuthentication();
@@ -56,8 +77,12 @@ public class Program
 
         using (var scope = app.Services.CreateScope())
         {
-            var initializer = scope.ServiceProvider.GetRequiredService<UserService>();
-              initializer.RegisterAdmin("admin", "admin"); 
+            var roleService = scope.ServiceProvider.GetRequiredService<RoleService>();
+
+            roleService.TryAddRoles([Roles.ADMIN, Roles.Author, Roles.User]);
+
+            var userService = scope.ServiceProvider.GetRequiredService<UserService>();
+            userService.RegisterAdmin("admin", "admin");
         }
         app.Run();
     }

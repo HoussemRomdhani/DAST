@@ -1,21 +1,12 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using WebApp.Models;
+using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
 public class HomeController : Controller
 {
-    public HomeController()
-    {
-    }
-
     public IActionResult Index()
-    {
-        return View();
-    }
-
-    public IActionResult Privacy()
     {
         return View();
     }

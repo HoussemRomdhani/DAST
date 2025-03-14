@@ -3,16 +3,18 @@ using WebApp.Repositories;
 
 namespace WebApp.Services;
 
-
 public class BookService
 {
+    private readonly Lock purchaseLock = new();
+
     private readonly BookRepository repository;
+   
     public BookService(BookRepository repository)
     {
         this.repository = repository;
     }
 
-    public IEnumerable<Book> GetAll()
+    public IList<Book> GetAll()
     {
         return repository.GetAll();
     }
@@ -27,14 +29,26 @@ public class BookService
         repository.Add(book);
     }
 
-    public void Update(int id, Book book)
-    {
-        repository.Update(book);
-    }
-
     public void Delete(int id)
     {
         repository.Delete(id);
+    }
+
+    public bool Purchase(int bookId, int quantity)
+    {
+        lock (purchaseLock)
+        {
+            Book? book = repository.GetById(bookId);
+
+            if (book == null)
+            {
+                return false;
+            }
+
+            int newQuantity = book.Quantity - quantity;
+
+            return repository.UpdateBookQuantity(book.Id, newQuantity);
+        }
     }
 }
 

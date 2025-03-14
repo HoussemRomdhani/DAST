@@ -1,7 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using WebApp.Constants;
 using WebApp.Models;
 using WebApp.Services;
+using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
@@ -9,6 +12,7 @@ namespace WebApp.Controllers;
 public class BookController : Controller
 {
     private readonly BookService bookService;
+  
     public BookController(BookService bookService)
     {
        this.bookService = bookService;
@@ -16,9 +20,9 @@ public class BookController : Controller
 
     public ActionResult Index()
     {
-        IEnumerable<Book> books = bookService.GetAll();
+        IList<BookViewModel> vm = bookService.GetAll().Select(MapToBookViewModel).ToList();
        
-        return View(books);
+        return View(vm);
     }
 
     public ActionResult Details(int id)
@@ -29,55 +33,74 @@ public class BookController : Controller
         {
             return NotFound();
         }
-        return View(book);
+
+        BookViewModel vm = MapToBookViewModel(book);
+
+        return View(vm);
     }
 
+    [Authorize(Roles = Roles.Author)]
     public ActionResult Create()
     {
-        return View();
+        CreateBookViewModel vm = new()
+        {
+            Year = BookYearRange.MIN
+        };
+
+        return View(vm);
     }
 
-    [HttpPost]
- //   [ValidateAntiForgeryToken]
-    public ActionResult Create(Book book)
+    [HttpGet]
+    public IActionResult Purchase(int id)
     {
-        try
-        {
-             bookService.Add(book);
-            return RedirectToAction(nameof(Index));
-        }
-        catch
-        {
-            return View();
-        }
-    }
-
-    public ActionResult Edit(int id)
-    {
-        Book? book = bookService.GetById(id);
+        var book = bookService.GetById(id);
 
         if (book == null)
         {
             return NotFound();
         }
-        return View(book);
+
+        var model = new PurchaseViewModel
+        {
+            BookId = book.Id,
+            BookTitle = book.Title, 
+            Quantity = 1
+        };
+
+        return View(model);
     }
 
     [HttpPost]
-  //  [ValidateAntiForgeryToken]
-    public ActionResult Edit(int id, Book book)
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roles.Author)]
+    public ActionResult Create(CreateBookViewModel model)
     {
-        try
+        if (!ModelState.IsValid)
         {
-            bookService.Update(id, book);
-            return RedirectToAction(nameof(Index));
+            return View(model);
         }
-        catch
+
+        if ((User.FindFirst(ClaimTypes.NameIdentifier)?.Value) == null ||
+            !int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int userId))
         {
-            return View();
+          return Unauthorized();
         }
+
+        Book book = new()
+        {
+            Title = model.Title,
+            Quantity = model.Quantity,
+            AuthorId = userId,
+            Year = model.Year,
+        };
+
+        bookService.Add(book);
+
+        return RedirectToAction(nameof(Index));
     }
 
+
+    [Authorize(Roles = Roles.Author, Policy = "MustOwnBook")]
     public ActionResult Delete(int id)
     {
         Book? book = bookService.GetById(id);
@@ -86,21 +109,57 @@ public class BookController : Controller
         {
             return NotFound();
         }
-        return View(book);
+
+        BookViewModel vm = MapToBookViewModel(book);
+
+        return View(vm);
     }
 
     [HttpPost]
-  //  [ValidateAntiForgeryToken]
-    public ActionResult Delete(int id, Book book)
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roles.Author, Policy = "MustOwnBook")]
+    public ActionResult DeletePost(int id)
     {
-        try
+        bookService.Delete(id);
+       
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public IActionResult Purchase(PurchaseViewModel model)
+    {
+        if (!ModelState.IsValid)
         {
-            bookService.Delete(id);
-            return RedirectToAction(nameof(Index));
+            return View(model);
         }
-        catch
+
+        Book? book = bookService.GetById(model.BookId);
+
+        if (book == null)
         {
-            return View();
+            return NotFound();
         }
+
+        if (model.Quantity > book.Quantity)
+        {
+            ModelState.AddModelError("Quantity", $"Only {book.Quantity} books available.");
+            return View(model); 
+        }
+
+        bookService.Purchase(model.BookId, model.Quantity);
+
+        return RedirectToAction("Index", "Book");
+    }
+
+    private static BookViewModel MapToBookViewModel(Book book)
+    {
+        return new BookViewModel
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Quantity = book.Quantity,
+            Author = book.Author,
+            Year = book.Year
+        };
     }
 }
