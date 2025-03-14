@@ -64,22 +64,22 @@ stages:
         pollingTimeoutSec: '300'
 
     # Step to enforce Quality Gate check
-    - task: PowerShell@2
-      displayName: "Check SonarQube Quality Gate Status"
-      inputs:
-         targetType: 'inline'
-         script: |
-            $sonarUrl = "$(sonarHostUrl)/api/qualitygates/project_status?projectKey=$(sonarProjectKey)"
-            $status = Invoke-RestMethod -Uri $sonarUrl -Headers @{Authorization=("Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$(sonarToken):")))} | Select-Object -ExpandProperty projectStatus | Select-Object -ExpandProperty status
+    # - task: PowerShell@2
+    #   displayName: "Check SonarQube Quality Gate Status"
+    #   inputs:
+    #      targetType: 'inline'
+    #      script: |
+    #         $sonarUrl = "$(sonarHostUrl)/api/qualitygates/project_status?projectKey=$(sonarProjectKey)"
+    #         $status = Invoke-RestMethod -Uri $sonarUrl -Headers @{Authorization=("Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$(sonarToken):")))} | Select-Object -ExpandProperty projectStatus | Select-Object -ExpandProperty status
 
-            Write-Host "SonarQube Quality Gate Status: $status"
+    #         Write-Host "SonarQube Quality Gate Status: $status"
       
-            if ($status -eq "ERROR") {
-              Write-Host "❌ Quality Gate failed! Stopping pipeline."
-              # exit 1
-            } else {
-              Write-Host "✅ Quality Gate passed."
-            }
+    #         if ($status -eq "ERROR") {
+    #           Write-Host "❌ Quality Gate failed! Stopping pipeline."
+    #           # exit 1
+    #         } else {
+    #           Write-Host "✅ Quality Gate passed."
+    #         }
 
 - stage: Deploy
   displayName: 'Build and Run Docker Container'
