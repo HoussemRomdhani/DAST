@@ -14,9 +14,7 @@ variables:
   tag: 'latest'
   webAppUrl: 'http://host.docker.internal:5033'
   AZP_AGENT_CLEANUP_PSMODULES_IN_POWERSHELL: "true"
-  databaseName: 'Bookstore'
-  databaseNamePassword: 'YourStrongPassword123'
-  connectionString: 'Server=host.docker.internal,1435;Database=Bookstore;User Id=sa;Password=YourStrongPassword123;TrustServerCertificate=True;'
+  connectionString: 'Server=host.docker.internal,1435;Database=Bookstore;User Id=sa;Password=Passw0rd123!;TrustServerCertificate=True;'
 
 stages:
 - stage: BuildAndAnalyze
@@ -111,7 +109,7 @@ stages:
 
     - script: |
         echo "Running Docker container..."
-        docker run -d -p 5033:8080 -e ConnectionStrings__DefaultConnection="$(connectionString)"  --name $(imageName) $(imageName):$(tag)
+        docker run -d -p 5033:8080 -e ConnectionStrings__DefaultConnection="$(connectionString)"  ASPNETCORE_ENVIRONMENT=Production   --name $(imageName) $(imageName):$(tag)
       displayName: 'Run Docker Container'
 
     - script: |

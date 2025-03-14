@@ -30,6 +30,19 @@ services:
       - "5432:5432"
     volumes:
       - "postgres_data:/var/lib/postgresql/data"
+  
+  bookstoredb:
+    image: mcr.microsoft.com/mssql/server:latest
+    container_name: sqlserver
+    restart: always
+    environment:
+      SA_PASSWORD: "Passw0rd123!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1435:1433"
+    volumes:
+    - ./init-scripts:/docker-entrypoint-initdb.d
 
 volumes:
   sonarqube_data:

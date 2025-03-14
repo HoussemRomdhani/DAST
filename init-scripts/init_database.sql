@@ -1,11 +1,10 @@
-USE Bookstore;
+USE master;
 GO
 
-DROP TABLE IF EXISTS UserRoles;
-DROP TABLE IF EXISTS Books;
-DROP TABLE IF EXISTS Users;
-DROP TABLE IF EXISTS Roles;
+CREATE DATABASE Bookstore;
+GO
 
+USE Bookstore;
 GO
 
 CREATE TABLE Users (
